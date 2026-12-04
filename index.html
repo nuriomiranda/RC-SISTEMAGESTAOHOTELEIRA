@@ -9,6 +9,46 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Manifesto PWA para instalar/baixar o site como App -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#9B0000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cantinho CR">
+
+<script>
+  // Regista o Service Worker para execução rápida e suporte offline
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.error('Erro ao registar Service Worker:', err);
+      });
+    });
+  }
+
+  // Captura o evento de instalação para exibir um botão "Baixar / Instalar App"
+  let deferredInstallPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btnInstall = document.getElementById('btnInstalarApp');
+    if (btnInstall) btnInstall.style.display = 'inline-flex';
+  });
+
+  async function instalarAppCantinho() {
+    if (!deferredInstallPrompt) {
+      alert('No Chrome/Edge, você também pode clicar nos 3 pontos (⋮) > "Instalar Residencial Cantinho" ou "Transmitir, salvar e compartilhar" > "Instalar página como app".');
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') {
+      const btnInstall = document.getElementById('btnInstalarApp');
+      if (btnInstall) btnInstall.style.display = 'none';
+    }
+    deferredInstallPrompt = null;
+  }
+</script>
 
     <script>
         const DEFAULT_SUPABASE_URL = "https://SEU-PROJETO.supabase.co";
