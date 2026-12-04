@@ -1,0 +1,2905 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RESIDENCIAL CANTINHO (CR) — Sistema Oficial de Gestão & Recepção</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fontes Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Ícones Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            light: '#F3E5AB',
+                            bright: '#F3D97E',
+                            DEFAULT: '#D4AF37',
+                            dark: '#B89225',
+                            deep: '#8E6D13'
+                        },
+                        crimson: {
+                            light: '#B81414',
+                            DEFAULT: '#9B0000',
+                            dark: '#7A0000',
+                            deep: '#570000'
+                        },
+                        ivory: {
+                            light: '#FDFBF5',
+                            DEFAULT: '#F8F4E8',
+                            dark: '#EFE8D5'
+                        },
+                        espresso: '#2A1E17'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Cinzel', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FDFBF5;
+            color: #2A1E17;
+            user-select: none;
+        }
+        input, textarea, select { user-select: text; }
+
+        .gold-gradient {
+            background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 55%, #B89225 100%);
+        }
+        .crimson-gradient {
+            background: linear-gradient(135deg, #B81414 0%, #9B0000 50%, #7A0000 100%);
+        }
+
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #F8F4E8; }
+        ::-webkit-scrollbar-thumb { background: #D4AF37; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9B0000; }
+
+        @keyframes urgentPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(155, 0, 0, 0.45); }
+            50% { box-shadow: 0 0 0 12px rgba(155, 0, 0, 0); }
+        }
+        .animate-urgent { animation: urgentPulse 2s infinite; }
+
+        @keyframes bellRing {
+            0%, 100% { transform: rotate(0deg); }
+            15% { transform: rotate(15deg); }
+            30% { transform: rotate(-12deg); }
+            45% { transform: rotate(10deg); }
+            60% { transform: rotate(-8deg); }
+            75% { transform: rotate(4deg); }
+        }
+        .animate-bell { animation: bellRing 1.5s ease-in-out infinite; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printTargetArea, #printTargetArea * { visibility: visible; }
+            #printTargetArea {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden font-sans antialiased">
+
+    <!-- =========================================================================
+         1. TELA DE LOGIN LIMPA (SEM EXIBIÇÃO DE PINS OU DICAS DE CREDENCIAIS)
+    ========================================================================= -->
+    <div id="loginScreen" class="fixed inset-0 z-50 bg-ivory-light flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-md bg-white border-2 border-gold rounded-3xl shadow-2xl overflow-hidden my-auto">
+            <!-- Topo com Brasão SVG Dourado Metálico & Carmim -->
+            <div class="bg-gradient-to-b from-ivory to-ivory-dark/70 pt-7 pb-5 px-6 text-center border-b border-gold/50">
+                <div class="w-28 h-36 mx-auto drop-shadow-md">
+                    <svg viewBox="0 0 220 280" class="w-full h-full">
+                        <defs>
+                            <linearGradient id="goldRimLogin" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#8E6D13"/>
+                                <stop offset="25%" stop-color="#F3E5AB"/>
+                                <stop offset="50%" stop-color="#D4AF37"/>
+                                <stop offset="75%" stop-color="#FFF8DC"/>
+                                <stop offset="100%" stop-color="#8E6D13"/>
+                            </linearGradient>
+                            <radialGradient id="goldCenterLogin" cx="45%" cy="40%" r="60%">
+                                <stop offset="0%" stop-color="#FFFDF5"/>
+                                <stop offset="55%" stop-color="#F3E5AB"/>
+                                <stop offset="100%" stop-color="#D4AF37"/>
+                            </radialGradient>
+                            <linearGradient id="crimsonMetalLogin" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#C91818"/>
+                                <stop offset="50%" stop-color="#9B0000"/>
+                                <stop offset="100%" stop-color="#570000"/>
+                            </linearGradient>
+                            <filter id="embossLogin" x="-10%" y="-10%" width="120%" height="120%">
+                                <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-color="#3D2905" flood-opacity="0.45"/>
+                            </filter>
+                            <path id="topArcLogin" d="M 32,140 A 78,108 0 1,1 188,140" fill="none"/>
+                            <path id="bottomArcLogin" d="M 26,145 A 84,114 0 0,0 194,145" fill="none"/>
+                        </defs>
+                        <!-- Dupla borda oval dourada metálica em relevo -->
+                        <ellipse cx="110" cy="140" rx="104" ry="134" fill="url(#goldRimLogin)" stroke="#7A5812" stroke-width="2.5"/>
+                        <ellipse cx="110" cy="140" rx="96" ry="126" fill="url(#goldCenterLogin)" stroke="#B89225" stroke-width="1.5"/>
+                        <ellipse cx="110" cy="140" rx="64" ry="88" fill="url(#goldCenterLogin)" stroke="url(#goldRimLogin)" stroke-width="5"/>
+                        <!-- Texto superior curvado CANTINHO -->
+                        <text fill="url(#crimsonMetalLogin)" font-family="Cinzel, serif" font-weight="800" font-size="22" letter-spacing="4.5" filter="url(#embossLogin)">
+                            <textPath href="#topArcLogin" startOffset="50%" text-anchor="middle">CANTINHO</textPath>
+                        </text>
+                        <!-- Estrelas vermelhas laterais -->
+                        <polygon points="27,133 29.5,139 36,139 30.8,143 32.8,149 27,145.2 21.2,149 23.2,143 18,139 24.5,139" fill="url(#crimsonMetalLogin)" filter="url(#embossLogin)"/>
+                        <polygon points="193,133 195.5,139 202,139 196.8,143 198.8,149 193,145.2 187.2,149 189.2,143 184,139 190.5,139" fill="url(#crimsonMetalLogin)" filter="url(#embossLogin)"/>
+                        <!-- Texto inferior curvado RESIDENCIAL -->
+                        <text fill="url(#crimsonMetalLogin)" font-family="Cinzel, serif" font-weight="800" font-size="19.5" letter-spacing="2.2" filter="url(#embossLogin)">
+                            <textPath href="#bottomArcLogin" startOffset="50%" text-anchor="middle">RESIDENCIAL</textPath>
+                        </text>
+                        <!-- Monograma entrelaçado CR no centro -->
+                        <g filter="url(#embossLogin)" font-family="Cinzel, serif" font-weight="700" fill="url(#crimsonMetalLogin)">
+                            <text x="61" y="152" font-size="76">C</text>
+                            <text x="95" y="183" font-size="76">R</text>
+                        </g>
+                    </svg>
+                </div>
+                <h1 class="font-serif font-bold text-xl text-crimson tracking-wider mt-2">RESIDENCIAL CANTINHO</h1>
+                <p class="text-[11px] font-semibold uppercase tracking-widest text-gold-deep mt-0.5">NIF: 5000792993 • Turno 24h (08:00 às 08:00)</p>
+            </div>
+
+            <!-- Formulário de Acesso Limpo -->
+            <form onsubmit="handleLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-espresso/80 mb-1.5">Selecione o Perfil de Acesso</label>
+                    <select id="loginUserSelect" required class="w-full px-4 py-3 rounded-xl border-2 border-gold bg-ivory-light text-sm font-bold text-espresso focus:outline-none focus:border-crimson">
+                        <!-- Preenchido via JS com Admin + Recepcionistas ativos -->
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-espresso/80 mb-1.5">Senha / PIN Pessoal</label>
+                    <div class="relative">
+                        <input type="password" id="loginPinInput" required maxlength="12" placeholder="Introduza a sua senha" class="w-full pl-4 pr-11 py-3 rounded-xl border-2 border-gold bg-ivory-light text-sm font-bold tracking-widest text-espresso focus:outline-none focus:border-crimson">
+                        <button type="button" onclick="toggleLoginPinVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-espresso/60 hover:text-crimson p-1" title="Mostrar/Ocultar Senha">
+                            <i id="loginPinEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loginErrorMsg" class="hidden p-3 rounded-xl bg-crimson/10 border border-crimson/40 text-crimson text-xs font-bold text-center">
+                    Senha incorreta. Verifique os seus dados e tente novamente.
+                </div>
+
+                <button type="submit" class="w-full crimson-gradient hover:opacity-95 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg flex items-center justify-center gap-2 transition transform active:scale-98 text-sm">
+                    <i data-lucide="log-in" class="w-4 h-4 text-gold-bright"></i>
+                    Entrar no Sistema
+                </button>
+
+                <div class="pt-2 border-t border-gold/30 text-center text-[11px] text-espresso/65">
+                    Tel/WhatsApp: +244 940 996 882 • Check-in 14:00 | Check-out 12:00
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         2. APLICATIVO DESKTOP PRINCIPAL (VISÍVEL APÓS LOGIN)
+    ========================================================================= -->
+    <div id="mainAppContainer" class="hidden h-full w-full flex-col md:flex-row">
+
+        <!-- BARRA LATERAL -->
+        <aside class="w-full md:w-72 bg-ivory border-b md:border-b-0 md:border-r border-gold/60 flex flex-col justify-between shadow-lg z-20 shrink-0 overflow-y-auto">
+            <div>
+                <!-- Brasão Compacto & Identificação -->
+                <div class="p-3.5 flex items-center md:flex-col justify-between md:justify-center border-b border-gold/40 bg-gradient-to-b from-ivory-light to-ivory">
+                    <div class="flex items-center md:flex-col gap-2.5">
+                        <div class="w-12 h-16 md:w-20 md:h-26 drop-shadow flex items-center justify-center shrink-0">
+                            <svg viewBox="0 0 220 280" class="w-full h-full">
+                                <defs>
+                                    <linearGradient id="goldRimSide" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#8E6D13"/>
+                                        <stop offset="30%" stop-color="#F3E5AB"/>
+                                        <stop offset="60%" stop-color="#D4AF37"/>
+                                        <stop offset="100%" stop-color="#8E6D13"/>
+                                    </linearGradient>
+                                    <radialGradient id="goldCenterSide" cx="45%" cy="40%" r="60%">
+                                        <stop offset="0%" stop-color="#FFFDF5"/>
+                                        <stop offset="60%" stop-color="#F3E5AB"/>
+                                        <stop offset="100%" stop-color="#D4AF37"/>
+                                    </radialGradient>
+                                    <path id="topArcSide" d="M 32,140 A 78,108 0 1,1 188,140" fill="none"/>
+                                    <path id="bottomArcSide" d="M 26,145 A 84,114 0 0,0 194,145" fill="none"/>
+                                </defs>
+                                <ellipse cx="110" cy="140" rx="104" ry="134" fill="url(#goldRimSide)" stroke="#7A5812" stroke-width="2.5"/>
+                                <ellipse cx="110" cy="140" rx="96" ry="126" fill="url(#goldCenterSide)" stroke="#B89225" stroke-width="1.5"/>
+                                <ellipse cx="110" cy="140" rx="64" ry="88" fill="url(#goldCenterSide)" stroke="url(#goldRimSide)" stroke-width="5"/>
+                                <text fill="#9B0000" font-family="Cinzel, serif" font-weight="800" font-size="22" letter-spacing="4.5">
+                                    <textPath href="#topArcSide" startOffset="50%" text-anchor="middle">CANTINHO</textPath>
+                                </text>
+                                <polygon points="27,133 29.5,139 36,139 30.8,143 32.8,149 27,145.2 21.2,149 23.2,143 18,139 24.5,139" fill="#9B0000"/>
+                                <polygon points="193,133 195.5,139 202,139 196.8,143 198.8,149 193,145.2 187.2,149 189.2,143 184,139 190.5,139" fill="#9B0000"/>
+                                <text fill="#9B0000" font-family="Cinzel, serif" font-weight="800" font-size="19.5" letter-spacing="2.2">
+                                    <textPath href="#bottomArcSide" startOffset="50%" text-anchor="middle">RESIDENCIAL</textPath>
+                                </text>
+                                <g font-family="Cinzel, serif" font-weight="700" fill="#9B0000">
+                                    <text x="61" y="152" font-size="76">C</text>
+                                    <text x="95" y="183" font-size="76">R</text>
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="text-left md:text-center">
+                            <h2 class="font-serif font-bold text-xs md:text-sm tracking-wider text-crimson leading-tight">RESIDENCIAL CANTINHO</h2>
+                            <p class="text-[10px] font-semibold uppercase tracking-widest text-gold-deep">NIF: 5000792993</p>
+                        </div>
+                    </div>
+
+                    <button onclick="toggleMobileNav()" class="md:hidden p-2 rounded-lg bg-gold-light text-crimson border border-gold">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Menu de Navegação -->
+                <nav id="mainNav" class="hidden md:flex flex-col p-3 gap-1">
+                    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn active flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all">
+                        <span class="flex items-center gap-2.5">
+                            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                            Painel Principal
+                        </span>
+                    </button>
+
+                    <button onclick="switchTab('sales')" data-tab="sales" class="nav-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all">
+                        <span class="flex items-center gap-2.5">
+                            <i data-lucide="receipt" class="w-4 h-4"></i>
+                            Vendas, Reservas & Caixa
+                        </span>
+                        <span id="navUnpaidBadge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-white hidden">0</span>
+                    </button>
+
+                    <button onclick="switchTab('housekeeping')" data-tab="housekeeping" class="nav-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all">
+                        <span class="flex items-center gap-2.5">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            Camareiras / Arrumação
+                        </span>
+                        <span id="navHousekeepingBadge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-sky-600 text-white hidden">0</span>
+                    </button>
+
+                    <button onclick="switchTab('rooms')" data-tab="rooms" class="nav-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all">
+                        <span class="flex items-center gap-2.5">
+                            <i data-lucide="bed-double" class="w-4 h-4"></i>
+                            Mapa 17 Quartos
+                        </span>
+                    </button>
+
+                    <button onclick="switchTab('alerts')" data-tab="alerts" class="nav-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all">
+                        <span class="flex items-center gap-2.5">
+                            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                            Central 7 Alertas
+                        </span>
+                        <span id="navAlertBadge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-crimson text-white hidden">0</span>
+                    </button>
+
+                    <button onclick="switchTab('schedule')" data-tab="schedule" class="nav-btn flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all">
+                        <span class="flex items-center gap-2.5">
+                            <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                            Escala 24h & Folgas
+                        </span>
+                    </button>
+
+                    <!-- ABA EXCLUSIVA DO ADMINISTRADOR: ESTATÍSTICAS & METAS -->
+                    <button id="adminStatsNavBtn" onclick="switchTab('stats')" data-tab="stats" class="nav-btn hidden items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all border border-gold/60 bg-gold-light/30">
+                        <span class="flex items-center gap-2.5 text-crimson">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                            Estatísticas & Metas (Admin)
+                        </span>
+                        <span id="navGoalAlertDot" class="w-2.5 h-2.5 rounded-full bg-emerald-600 hidden"></span>
+                    </button>
+
+                    <!-- ABA EXCLUSIVA DO ADMINISTRADOR: GESTÃO DE EQUIPA & SISTEMA -->
+                    <button id="adminManageNavBtn" onclick="switchTab('admin')" data-tab="admin" class="nav-btn hidden items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all border border-gold/60 bg-gold-light/30">
+                        <span class="flex items-center gap-2.5 text-crimson">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            Admin & Equipa
+                        </span>
+                    </button>
+
+                    <div class="my-1.5 border-t border-gold/40"></div>
+
+                    <button onclick="openBookingModal('WALKIN')" class="w-full crimson-gradient hover:opacity-95 text-white font-bold py-2.5 px-3.5 rounded-xl shadow flex items-center justify-center gap-2 transition text-xs">
+                        <i data-lucide="key-round" class="w-4 h-4 text-gold-bright"></i>
+                        Vender Quarto Agora (F2)
+                    </button>
+
+                    <button onclick="openBookingModal('RESERVATION')" class="w-full gold-gradient hover:opacity-95 text-espresso font-bold py-2 px-3.5 rounded-xl shadow-xs flex items-center justify-center gap-2 transition text-xs mt-1">
+                        <i data-lucide="calendar-plus" class="w-4 h-4 text-crimson"></i>
+                        Agendar Reserva
+                    </button>
+
+                    <!-- Botão Catálogo WhatsApp Oficial -->
+                    <a href="https://wa.me/c/244940996882" target="_blank" rel="noopener noreferrer" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-3.5 rounded-xl shadow-xs flex items-center justify-center gap-2 transition text-xs mt-1">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        Catálogo WhatsApp Hotel
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Rodapé da Barra Lateral -->
+            <div class="hidden md:flex flex-col p-3 border-t border-gold/50 bg-ivory-dark/50 gap-2 text-[11px]">
+                <div class="bg-ivory-light p-2.5 rounded-xl border border-gold/50 space-y-0.5">
+                    <div class="font-bold text-crimson flex justify-between">
+                        <span>Regras Oficiais CR</span>
+                        <span>Apenas Diárias</span>
+                    </div>
+                    <div class="text-espresso/80">• Check-in: <strong>14:00</strong> | Check-out: <strong>12:00</strong></div>
+                    <div class="text-espresso/80">• Pequeno-Almoço: <strong>NÃO incluído</strong></div>
+                    <div class="text-espresso/80">• Tel/WA: <strong>+244 940 996 882</strong></div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <button onclick="testAlertSound()" class="text-crimson font-bold hover:underline flex items-center gap-1">
+                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Testar Campainha
+                    </button>
+                    <button onclick="toggleSound()" id="soundStatusBtn" class="font-semibold text-espresso/80 hover:text-crimson">
+                        Som: Ativo
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ÁREA PRINCIPAL -->
+        <main class="flex-1 flex flex-col h-full overflow-hidden bg-ivory-light">
+
+            <!-- HEADER SUPERIOR: UTILIZADOR LOGADO + BOTÃO FECHAR TURNO + RELÓGIO -->
+            <header class="bg-ivory border-b border-gold/60 px-4 md:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-xs">
+                <div>
+                    <h2 id="pageTitle" class="text-base md:text-lg font-bold text-espresso">Painel Principal</h2>
+                    <p id="pageSubtitle" class="text-[11px] text-espresso/70">Turno Único 24h (08:00 às 08:00) • Check-in 14:00 | Check-out 12:00</p>
+                </div>
+
+                <!-- Painel do Utilizador Ativo + Ação de Fecho de Turno / Sair -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-2 bg-white border border-gold rounded-xl px-3 py-1.5 shadow-2xs">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                        <div class="text-xs">
+                            <span id="loggedUserRoleBadge" class="px-1.5 py-0.5 rounded bg-crimson text-white text-[10px] font-bold uppercase mr-1">Recepção</span>
+                            <strong id="loggedUserNameDisplay" class="text-espresso">Utilizador</strong>
+                        </div>
+                    </div>
+
+                    <!-- Botão Fechar Turno (Para Recepcionistas) -->
+                    <button id="closeShiftHeaderBtn" onclick="openCloseShiftModal()" class="px-3.5 py-2 rounded-xl crimson-gradient hover:opacity-95 text-white font-bold text-xs shadow flex items-center gap-1.5 transition" title="Fechar Turno 24h, registar estatísticas, zerar perfil e voltar ao Login">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-gold-bright"></i>
+                        Fechar Turno
+                    </button>
+
+                    <!-- Botão Sair (Para Administrador) -->
+                    <button id="adminLogoutHeaderBtn" onclick="logoutToLogin()" class="hidden px-3.5 py-2 rounded-xl border border-gold bg-white hover:bg-ivory text-crimson font-bold text-xs shadow-2xs items-center gap-1.5 transition">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        Sair
+                    </button>
+
+                    <!-- Relógio Digital -->
+                    <div class="hidden sm:flex items-center gap-2 bg-ivory-light border border-gold rounded-xl px-3 py-1.5">
+                        <div class="text-right">
+                            <div id="liveClock" class="text-sm font-bold font-mono text-crimson leading-none">00:00:00</div>
+                            <div id="liveDate" class="text-[10px] text-espresso/75 capitalize mt-0.5">--/--/----</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- CONTEÚDO DAS ABAS -->
+            <div class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
+
+                <!-- =============================================================
+                     ABA 1: PAINEL PRINCIPAL (DASHBOARD)
+                ============================================================= -->
+                <section id="tab-dashboard" class="tab-content space-y-6">
+
+                    <!-- NOTIFICAÇÃO DE METAS MENSAIS (VISÍVEL APENAS PARA O ADMINISTRADOR) -->
+                    <div id="adminGoalBanner" class="hidden rounded-2xl border-2 border-gold bg-white p-4 md:p-5 shadow-md space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gold/40 pb-2.5">
+                            <div class="flex items-center gap-2.5">
+                                <div class="p-2 rounded-xl gold-gradient text-crimson">
+                                    <i data-lucide="trophy" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-sm md:text-base text-espresso">Acompanhamento de Objectivos & Metas Mensais (Admin)</h3>
+                                    <p class="text-xs text-espresso/70">Estado atualizado em tempo real das metas Individual e Coletiva do mês corrente.</p>
+                                </div>
+                            </div>
+                            <button onclick="switchTab('stats')" class="px-3.5 py-1.5 rounded-xl crimson-gradient text-white text-xs font-bold hover:opacity-95">
+                                Configurar Metas & Relatórios
+                            </button>
+                        </div>
+                        <div id="adminGoalBannerContent" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                            <!-- Preenchido via JS -->
+                        </div>
+                    </div>
+
+                    <!-- BANNER DE ALERTAS ANTI-ESQUECIMENTO -->
+                    <div id="dashboardUrgentBanner" class="hidden rounded-2xl crimson-gradient text-white p-4 shadow-lg animate-urgent flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2.5 rounded-xl bg-white/15 shrink-0">
+                                <i data-lucide="bell-ring" class="w-6 h-6 text-gold-bright animate-bell"></i>
+                            </div>
+                            <div>
+                                <span class="px-2 py-0.5 text-[10px] font-bold uppercase bg-gold text-crimson-dark rounded">Alerta de Reserva</span>
+                                <h3 id="bannerHeadline" class="font-bold text-sm md:text-base mt-1">Existem reservas aguardando confirmação!</h3>
+                                <p id="bannerSubtext" class="text-xs text-white/85">Verifique a central de alertas.</p>
+                            </div>
+                        </div>
+                        <button onclick="switchTab('alerts')" class="px-4 py-2 rounded-xl bg-gold-light text-crimson-dark font-bold text-xs shadow shrink-0">
+                            Ver 7 Alertas
+                        </button>
+                    </div>
+
+                    <!-- BOTÕES DE ACÇÃO RÁPIDA + PESQUISA POR TELEFONE -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <button onclick="openBookingModal('WALKIN')" class="p-3.5 rounded-2xl crimson-gradient text-white shadow hover:opacity-95 transition flex flex-col items-center justify-center text-center gap-1.5">
+                                <i data-lucide="key-round" class="w-6 h-6 text-gold-bright"></i>
+                                <span class="text-xs font-bold">Vender Quarto</span>
+                                <span class="text-[10px] text-white/80">Entrada Imediata</span>
+                            </button>
+
+                            <button onclick="openBookingModal('RESERVATION')" class="p-3.5 rounded-2xl gold-gradient text-espresso shadow-xs hover:opacity-95 transition flex flex-col items-center justify-center text-center gap-1.5">
+                                <i data-lucide="calendar-plus" class="w-6 h-6 text-crimson"></i>
+                                <span class="text-xs font-bold">Nova Reserva</span>
+                                <span class="text-[10px] text-espresso/80">Agendar Data</span>
+                            </button>
+
+                            <button onclick="switchTab('housekeeping')" class="p-3.5 rounded-2xl bg-white border-2 border-sky-300 text-sky-900 shadow-2xs hover:bg-sky-50 transition flex flex-col items-center justify-center text-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-6 h-6 text-sky-600"></i>
+                                <span class="text-xs font-bold">Camareiras</span>
+                                <span id="dashCleanCountText" class="text-[10px] font-semibold text-sky-700">0 para arrumar</span>
+                            </button>
+
+                            <button onclick="switchTab('rooms')" class="p-3.5 rounded-2xl bg-white border-2 border-gold text-espresso shadow-2xs hover:bg-ivory transition flex flex-col items-center justify-center text-center gap-1.5">
+                                <i data-lucide="bed-double" class="w-6 h-6 text-crimson"></i>
+                                <span class="text-xs font-bold">17 Quartos</span>
+                                <span id="dashFreeCountText" class="text-[10px] font-semibold text-emerald-700">17 livres</span>
+                            </button>
+                        </div>
+
+                        <!-- Pesquisa Rápida do Hóspede por Telefone ou Nome -->
+                        <div class="bg-white rounded-2xl p-4 border border-gold/60 shadow-xs flex flex-col justify-center gap-2">
+                            <label class="text-xs font-bold text-espresso flex items-center gap-1.5">
+                                <i data-lucide="phone-search" class="w-4 h-4 text-crimson"></i>
+                                Busca Rápida por Telefone ou Hóspede
+                            </label>
+                            <div class="flex gap-2">
+                                <input type="text" id="quickPhoneSearchInput" oninput="handleQuickPhoneSearch()" placeholder="Ex: 923412890 ou Nome..." class="flex-1 px-3 py-2 rounded-xl border border-gold bg-ivory-light text-xs focus:outline-none focus:border-crimson">
+                                <button onclick="goToSalesWithSearch()" class="px-3 py-2 rounded-xl crimson-gradient text-white text-xs font-bold">
+                                    Buscar
+                                </button>
+                            </div>
+                            <div id="quickPhoneSearchResult" class="text-[11px] text-espresso/75 min-h-[18px]">
+                                Digite o número de telefone para localizar o hóspede.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4 CARDS OPERACIONAIS DO TURNO ATIVO -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white rounded-2xl p-4 border border-gold/60 shadow-xs">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-[11px] font-bold uppercase text-espresso/60" id="shiftRevenueCardLabel">Faturação do Meu Turno</p>
+                                    <h4 id="statShiftRevenue" class="text-xl md:text-2xl font-extrabold text-crimson mt-1">0 Kz</h4>
+                                </div>
+                                <div class="p-2 rounded-xl bg-crimson/10 text-crimson"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+                            </div>
+                            <div id="statShiftMethods" class="text-[11px] text-espresso/75 mt-2">
+                                TPA: 0 Kz • Cash: 0 Kz • Transf: 0 Kz
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-4 border border-gold/60 shadow-xs">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-[11px] font-bold uppercase text-espresso/60">Quartos Pagos</p>
+                                    <h4 id="statPaidRooms" class="text-2xl font-extrabold text-emerald-700 mt-1">0</h4>
+                                </div>
+                                <div class="p-2 rounded-xl bg-emerald-50 text-emerald-700"><i data-lucide="check-circle-2" class="w-5 h-5"></i></div>
+                            </div>
+                            <p class="text-[11px] text-espresso/70 mt-2">Liquidação confirmada</p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-4 border border-gold/60 shadow-xs">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-[11px] font-bold uppercase text-espresso/60">Quartos Por Pagar</p>
+                                    <h4 id="statUnpaidRooms" class="text-2xl font-extrabold text-amber-600 mt-1">0</h4>
+                                </div>
+                                <div class="p-2 rounded-xl bg-amber-50 text-amber-600"><i data-lucide="clock-4" class="w-5 h-5"></i></div>
+                            </div>
+                            <p id="statUnpaidTotalAmount" class="text-[11px] font-semibold text-amber-800 mt-2">0 Kz pendentes</p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-4 border border-gold/60 shadow-xs">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="text-[11px] font-bold uppercase text-espresso/60">Quartos Deixados</p>
+                                    <h4 id="statLeftRooms" class="text-2xl font-extrabold text-sky-700 mt-1">0</h4>
+                                </div>
+                                <div class="p-2 rounded-xl bg-sky-50 text-sky-700"><i data-lucide="door-closed" class="w-5 h-5"></i></div>
+                            </div>
+                            <p class="text-[11px] text-sky-800 font-medium mt-2">Enviados p/ zona das Camareiras</p>
+                        </div>
+                    </div>
+
+                    <!-- GRID: PRÓXIMAS CHEGADAS & MINI MAPA DOS 17 QUARTOS -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white rounded-2xl border border-gold/60 shadow-xs flex flex-col">
+                            <div class="p-4 border-b border-gold/40 flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-bold text-sm md:text-base text-espresso">Movimento Ativo & Alertas de Check-in</h3>
+                                    <p class="text-[11px] text-espresso/65">Quartos ocupados e reservas agendadas</p>
+                                </div>
+                                <button onclick="switchTab('sales')" class="text-xs font-bold text-crimson hover:underline">Ver Tudo</button>
+                            </div>
+                            <div id="dashboardPriorityList" class="p-4 divide-y divide-gold/25 space-y-3"></div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-gold/60 shadow-xs flex flex-col">
+                            <div class="p-4 border-b border-gold/40 flex items-center justify-between">
+                                <h3 class="font-bold text-sm text-espresso">Estado dos 17 Quartos</h3>
+                                <button onclick="switchTab('rooms')" class="text-xs font-bold text-crimson hover:underline">Detalhes</button>
+                            </div>
+                            <div id="dashboardMiniRooms" class="p-4 grid grid-cols-3 gap-2"></div>
+                            <div class="p-3 mt-auto bg-ivory/70 border-t border-gold/40 rounded-b-2xl text-[10px] flex flex-wrap gap-2.5 justify-center font-semibold">
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Livre</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Reservado</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-crimson"></span> Vendido/Ocupado</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span> Arrumação</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =============================================================
+                     ABA 2: VENDAS, RESERVAS & CAIXA DO TURNO
+                ============================================================= -->
+                <section id="tab-sales" class="tab-content hidden space-y-5">
+                    <!-- Barra de Filtros e Pesquisa por Telefone / Nome -->
+                    <div class="bg-white rounded-2xl p-4 border border-gold/60 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-4 h-4 text-espresso/50 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="salesSearchInput" oninput="renderSalesTable()" placeholder="Pesquisar por Telefone (ex: 923...), Nome do Hóspede ou Quarto..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gold bg-ivory-light text-xs font-medium focus:outline-none focus:border-crimson">
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="salesCategoryFilter" onchange="renderSalesTable()" class="px-3 py-2.5 rounded-xl border border-gold bg-ivory-light text-xs font-bold text-espresso focus:outline-none">
+                                <option value="ALL">Todos os Registos</option>
+                                <option value="OCCUPIED">Quartos Vendidos / Ocupados</option>
+                                <option value="RESERVED">Reservas Agendadas</option>
+                                <option value="UNPAID">Quartos Por Pagar</option>
+                                <option value="PAID">Quartos Pagos</option>
+                                <option value="LEFT">Quartos Deixados (Check-out)</option>
+                            </select>
+
+                            <button onclick="openBookingModal('WALKIN')" class="crimson-gradient text-white px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow">
+                                <i data-lucide="key-round" class="w-4 h-4 text-gold-bright"></i> Vender Quarto
+                            </button>
+
+                            <button onclick="openBookingModal('RESERVATION')" class="gold-gradient text-espresso px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs">
+                                <i data-lucide="calendar-plus" class="w-4 h-4 text-crimson"></i> Reservar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tabela de Vendas e Reservas -->
+                    <div class="bg-white rounded-2xl border border-gold/60 shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-ivory border-b border-gold/50 text-[11px] font-bold uppercase tracking-wider text-espresso/80">
+                                        <th class="py-3 px-4">Hóspede & Telefone</th>
+                                        <th class="py-3 px-4">Quarto & Diárias</th>
+                                        <th class="py-3 px-4">Entrada / Saída (12h)</th>
+                                        <th class="py-3 px-4">Valor & Pagamento</th>
+                                        <th class="py-3 px-4">Estado / Turno</th>
+                                        <th class="py-3 px-4 text-right">Acções</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="salesTableBody" class="divide-y divide-gold/25 text-xs">
+                                    <!-- Preenchido via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =============================================================
+                     ABA 3: ZONA DE CONSULTA PARA CAMAREIRAS (GOVERNANÇA / ARRUMAÇÃO)
+                ============================================================= -->
+                <section id="tab-housekeeping" class="tab-content hidden space-y-5">
+                    <div class="bg-white rounded-2xl p-5 border-2 border-sky-300 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <div class="p-3 rounded-2xl bg-sky-100 text-sky-700 shrink-0">
+                                <i data-lucide="sparkles" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-base text-espresso">Zona de Consulta para Camareiras — Quartos Deixados & Arrumação</h3>
+                                <p class="text-xs text-espresso/75 mt-0.5">
+                                    Todo quarto vendido e deixado (Check-out realizado) entra automaticamente nesta lista para que a recepção oriente as camareiras. Após a limpeza, clique em <strong>"Marcar como Arrumado"</strong> para libertar o quarto.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            <button onclick="printHousekeepingList()" class="px-3.5 py-2 rounded-xl border border-gold bg-ivory hover:bg-gold-light/40 text-espresso font-bold text-xs flex items-center gap-1.5">
+                                <i data-lucide="printer" class="w-4 h-4 text-crimson"></i> Imprimir Lista Camareiras
+                            </button>
+                            <button onclick="copyHousekeepingList()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-1.5">
+                                <i data-lucide="copy" class="w-4 h-4"></i> Copiar p/ WhatsApp
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Cards dos Quartos Aguardando Arrumação -->
+                    <div id="housekeepingCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Preenchido via JS -->
+                    </div>
+
+                    <!-- Histórico Recente de Quartos Já Arrumados -->
+                    <div class="bg-white rounded-2xl border border-gold/60 shadow-xs p-5 space-y-3">
+                        <h4 class="font-bold text-sm text-espresso flex items-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+                            Últimos Quartos Arrumados e Libertados
+                        </h4>
+                        <div id="housekeepingHistoryList" class="divide-y divide-gold/25 text-xs">
+                            <!-- Preenchido via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =============================================================
+                     ABA 4: MAPA DOS 17 QUARTOS POR PISO
+                ============================================================= -->
+                <section id="tab-rooms" class="tab-content hidden space-y-6">
+                    <div class="bg-white rounded-2xl p-4 border border-gold/60 shadow-xs flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-bold text-base text-espresso">Mapa Oficial dos 17 Quartos — Residencial Cantinho</h3>
+                            <p class="text-xs text-espresso/70">Apenas diárias (Pequeno-Almoço não incluído) • Check-in 14:00 | Check-out 12:00</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 text-xs font-bold">
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">● Livre</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">● Reservado</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-crimson/10 text-crimson border border-crimson/30">● Vendido / Ocupado</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200">● Em Arrumação</span>
+                        </div>
+                    </div>
+
+                    <div id="roomsByFloorContainer" class="space-y-6"></div>
+                </section>
+
+                <!-- =============================================================
+                     ABA 5: CENTRAL DOS 7 ALERTAS ANTI-ESQUECIMENTO
+                ============================================================= -->
+                <section id="tab-alerts" class="tab-content hidden space-y-6">
+                    <div class="bg-white rounded-2xl p-5 border border-gold/60 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-bold text-base text-espresso flex items-center gap-2">
+                                <i data-lucide="bell-ring" class="w-5 h-5 text-crimson"></i>
+                                Central dos 7 Alertas Progressivos (48h, 24h, 12h, 6h, 3h, 2h e 1h30)
+                            </h3>
+                            <p class="text-xs text-espresso/75 mt-1">
+                                O sistema emite alertas sonoros e visuais obrigatórios para evitar o esquecimento de qualquer reserva.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="testAlertSound()" class="px-3.5 py-2 rounded-xl gold-gradient text-espresso font-bold text-xs flex items-center gap-1.5">
+                                <i data-lucide="volume-2" class="w-4 h-4 text-crimson"></i> Testar Alerta
+                            </button>
+                            <button onclick="acknowledgeAllAlerts()" class="px-3.5 py-2 rounded-xl border border-gold bg-ivory hover:bg-gold-light/40 text-espresso font-bold text-xs flex items-center gap-1.5">
+                                <i data-lucide="check-check" class="w-4 h-4 text-emerald-700"></i> Confirmar Todos (Ciente)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white rounded-2xl border-2 border-crimson/50 shadow-xs overflow-hidden flex flex-col">
+                            <div class="crimson-gradient text-white px-4 py-3 flex items-center justify-between">
+                                <span class="font-bold text-xs uppercase">Crítico (≤ 6h / 3h / 2h / 1h30)</span>
+                                <span id="countUrgent" class="px-2 py-0.5 bg-white/20 rounded-full text-xs font-bold">0</span>
+                            </div>
+                            <div id="listUrgentAlerts" class="p-4 space-y-3 flex-1"></div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-gold shadow-xs overflow-hidden flex flex-col">
+                            <div class="gold-gradient text-espresso px-4 py-3 flex items-center justify-between">
+                                <span class="font-bold text-xs uppercase">Preparação (24h e 12h antes)</span>
+                                <span id="countTomorrow" class="px-2 py-0.5 bg-espresso/10 rounded-full text-xs font-bold">0</span>
+                            </div>
+                            <div id="listTomorrowAlerts" class="p-4 space-y-3 flex-1"></div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-gold/60 shadow-xs overflow-hidden flex flex-col">
+                            <div class="bg-ivory px-4 py-3 flex items-center justify-between border-b border-gold/50">
+                                <span class="font-bold text-xs uppercase text-espresso">Antecipado (48h+ antes)</span>
+                                <span id="countUpcoming" class="px-2 py-0.5 bg-gold-light rounded-full text-xs font-bold">0</span>
+                            </div>
+                            <div id="listUpcomingAlerts" class="p-4 space-y-3 flex-1"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =============================================================
+                     ABA 6: ESCALA 24H & FOLGAS (REGIME 24x48)
+                ============================================================= -->
+                <section id="tab-schedule" class="tab-content hidden space-y-5">
+                    <div class="bg-white rounded-2xl p-5 border border-gold/60 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-bold text-base text-espresso">Calendário de Escala 24h (08:00 às 08:00) + 2 Dias de Folga</h3>
+                            <p class="text-xs text-espresso/75 mt-0.5">
+                                Cada recepcionista trabalha 24h seguidas (das 08h00 às 08h00 do dia seguinte) e goza 2 dias consecutivos de folga.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="month" id="scheduleMonthPicker" onchange="renderScheduleCalendar()" class="px-3 py-2 rounded-xl border border-gold bg-ivory-light text-xs font-bold">
+                            <button id="generateScheduleBtn" onclick="autoGenerate24x48Schedule()" class="hidden px-3.5 py-2 rounded-xl crimson-gradient text-white text-xs font-bold">
+                                Gerar Escala 24x48 do Mês
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-gold/60 shadow-xs p-4 overflow-x-auto">
+                        <div id="scheduleCalendarGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2.5 min-w-[680px]">
+                            <!-- Preenchido via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =============================================================
+                     ABA 7: ESTATÍSTICAS & METAS MENSAIS (EXCLUSIVO ADMINISTRADOR)
+                ============================================================= -->
+                <section id="tab-stats" class="tab-content hidden space-y-6">
+                    <!-- Painel de Status das Metas Mensais (Individual e Coletiva) -->
+                    <div class="bg-white rounded-2xl border-2 border-gold p-5 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gold/40 pb-3">
+                            <div>
+                                <h3 class="font-bold text-base text-crimson flex items-center gap-2">
+                                    <i data-lucide="target" class="w-5 h-5"></i>
+                                    Metas Mensais & Verificação de Objectivos (Exclusivo Administrador)
+                                </h3>
+                                <p class="text-xs text-espresso/75">Defina a meta mensal individual de cada recepcionista e a meta coletiva da equipa. O sistema notifica automaticamente quando forem alcançadas.</p>
+                            </div>
+                            <select id="statsPeriodSelect" onchange="renderAdminStats()" class="px-3.5 py-2 rounded-xl border border-gold bg-ivory-light text-xs font-bold text-espresso">
+                                <option value="MONTH">Estatística Mensal (Mês Atual)</option>
+                                <option value="WEEK">Estatística Semanal (Últimos 7 dias)</option>
+                                <option value="YEAR">Estatística Anual (Ano Atual)</option>
+                            </select>
+                        </div>
+
+                        <!-- Formulário de Definição de Metas -->
+                        <form onsubmit="saveMonthlyGoals(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-ivory/70 p-4 rounded-2xl border border-gold/50">
+                            <div>
+                                <label class="block text-xs font-bold text-espresso mb-1">Meta Mensal Coletiva da Equipa (Kz)</label>
+                                <input type="number" id="collectiveGoalInput" min="0" step="10000" required class="w-full px-3.5 py-2 rounded-xl border border-gold bg-white text-sm font-bold text-crimson">
+                            </div>
+                            <div id="individualGoalsInputsWrapper" class="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <!-- Inputs das metas individuais gerados dinamicamente por recepcionista -->
+                            </div>
+                            <div class="md:col-span-3 flex justify-end">
+                                <button type="submit" class="px-5 py-2.5 rounded-xl crimson-gradient text-white text-xs font-bold shadow hover:opacity-95">
+                                    Guardar Metas Mensais & Verificar Objectivos
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Cartões de Resultado: Alcançado vs Não Alcançado -->
+                        <div id="goalsAchievementCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <!-- Preenchido via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Tabela Detalhada de Desempenho por Recepcionista (Semanal / Mensal / Anual) -->
+                    <div class="bg-white rounded-2xl border border-gold/60 shadow-xs overflow-hidden">
+                        <div class="p-4 border-b border-gold/40 flex items-center justify-between">
+                            <h4 id="statsTableHeading" class="font-bold text-sm text-espresso">Relatório Consolidado por Recepcionista (Turnos Fechados + Ativos)</h4>
+                            <span id="statsGrandTotalBadge" class="px-3 py-1 rounded-xl gold-gradient text-espresso font-extrabold text-xs">Total: 0 Kz</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-ivory border-b border-gold/50 text-[11px] font-bold uppercase text-espresso/80">
+                                        <th class="py-3 px-4">Recepcionista</th>
+                                        <th class="py-3 px-4">Turnos Fechados</th>
+                                        <th class="py-3 px-4">Quartos Vendidos</th>
+                                        <th class="py-3 px-4">TPA</th>
+                                        <th class="py-3 px-4">Cash</th>
+                                        <th class="py-3 px-4">Transferência</th>
+                                        <th class="py-3 px-4">Total Faturado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminStatsTableBody" class="divide-y divide-gold/25 text-xs">
+                                    <!-- Preenchido via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =============================================================
+                     ABA 8: ADMIN & GESTÃO DE EQUIPA (EXCLUSIVO ADMINISTRADOR)
+                ============================================================= -->
+                <section id="tab-admin" class="tab-content hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Redefinir Dados do Administrador -->
+                        <div class="bg-white rounded-2xl border border-gold/60 p-5 shadow-xs space-y-4">
+                            <h3 class="font-bold text-base text-crimson flex items-center gap-2">
+                                <i data-lucide="user-cog" class="w-5 h-5"></i>
+                                Perfil do Administrador
+                            </h3>
+                            <form onsubmit="updateAdminProfile(event)" class="space-y-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-espresso mb-1">Nome de Exibição do Administrador</label>
+                                    <input type="text" id="adminNameInput" required class="w-full px-3.5 py-2 rounded-xl border border-gold bg-ivory-light text-sm font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-espresso mb-1">Nova Senha / PIN do Administrador</label>
+                                    <input type="password" id="adminPinInput" required maxlength="12" placeholder="Introduza a nova senha" class="w-full px-3.5 py-2 rounded-xl border border-gold bg-ivory-light text-sm font-bold">
+                                </div>
+                                <button type="submit" class="px-4 py-2.5 rounded-xl crimson-gradient text-white text-xs font-bold">
+                                    Atualizar Administrador
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Adicionar Novo Recepcionista -->
+                        <div class="bg-white rounded-2xl border border-gold/60 p-5 shadow-xs space-y-4">
+                            <h3 class="font-bold text-base text-espresso flex items-center gap-2">
+                                <i data-lucide="user-plus" class="w-5 h-5 text-emerald-700"></i>
+                                Adicionar Novo Recepcionista
+                            </h3>
+                            <form onsubmit="addNewReceptionist(event)" class="space-y-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-espresso mb-1">Nome Completo do Recepcionista</label>
+                                    <input type="text" id="newRecNameInput" required placeholder="Ex: Paulo Sebastião" class="w-full px-3.5 py-2 rounded-xl border border-gold bg-ivory-light text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-espresso mb-1">Senha / PIN de Acesso</label>
+                                    <input type="password" id="newRecPinInput" required maxlength="12" placeholder="Defina o PIN pessoal" class="w-full px-3.5 py-2 rounded-xl border border-gold bg-ivory-light text-sm font-bold">
+                                </div>
+                                <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+                                    Adicionar à Equipa
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Recepcionistas Ativos (Editar Nome/Senha ou Remover) -->
+                    <div class="bg-white rounded-2xl border border-gold/60 p-5 shadow-xs space-y-4">
+                        <h3 class="font-bold text-base text-espresso">Recepcionistas Cadastrados (Redefinir Nome / Senha ou Remover)</h3>
+                        <div id="adminReceptionistsList" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Preenchido via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Zona de Manutenção & Limpeza de Dados -->
+                    <div class="bg-white rounded-2xl border-2 border-crimson/40 p-5 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div>
+                            <h4 class="font-bold text-sm text-crimson flex items-center gap-2">
+                                <i data-lucide="alert-octagon" class="w-4 h-4"></i>
+                                Zerar / Limpar Dados de Vendas e Reservas
+                            </h4>
+                            <p class="text-xs text-espresso/75 mt-0.5">
+                                Remove todas as vendas, reservas, estatísticas acumuladas e liberta todos os 17 quartos para "Livre". As contas de utilizadores são mantidas.
+                            </p>
+                        </div>
+                        <button onclick="openResetAllDataModal()" class="px-4 py-2.5 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-xs font-bold shrink-0">
+                            Zerar Vendas & Reservas
+                        </button>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- =========================================================================
+         3. MODAL: VENDER QUARTO / AGENDAR RESERVA
+    ========================================================================= -->
+    <div id="bookingModal" class="fixed inset-0 bg-espresso/65 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+        <div class="bg-ivory-light border-2 border-gold rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="crimson-gradient text-white px-6 py-4 flex items-center justify-between">
+                <h3 id="bookingModalTitle" class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="key-round" class="w-5 h-5 text-gold-bright"></i>
+                    Vender Quarto / Registar Reserva
+                </h3>
+                <button onclick="closeBookingModal()" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <form onsubmit="submitBookingForm(event)" class="p-6 overflow-y-auto space-y-4">
+                <input type="hidden" id="bookingModeInput" value="WALKIN">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-espresso mb-1">Nome Completo do Hóspede *</label>
+                        <input type="text" id="bkGuestName" required placeholder="Ex: António Manuel Silva" class="w-full px-3.5 py-2.5 rounded-xl border border-gold bg-white text-sm focus:outline-none focus:border-crimson">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-espresso mb-1">Telefone / WhatsApp do Hóspede *</label>
+                        <input type="tel" id="bkGuestPhone" required placeholder="Ex: 923 456 789" class="w-full px-3.5 py-2.5 rounded-xl border border-gold bg-white text-sm focus:outline-none focus:border-crimson">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-espresso mb-1">Quarto (17 Disponíveis) *</label>
+                        <select id="bkRoomSelect" required onchange="recalculateBookingPrice()" class="w-full px-3.5 py-2.5 rounded-xl border border-gold bg-white text-sm font-bold focus:outline-none focus:border-crimson">
+                            <!-- Opções geradas via JS -->
+                        </select>
+                    </div>
+
+                    <div id="bkRoom002Wrapper" class="hidden">
+                        <label class="block text-xs font-bold text-crimson mb-1">Configuração Quarto 002 *</label>
+                        <select id="bkRoom002Variant" onchange="recalculateBookingPrice()" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-crimson/50 bg-gold-light/30 text-sm font-bold text-espresso">
+                            <option value="1 Cama">1 Cama — 20.000 Kz / diária</option>
+                            <option value="2 Camas">2 Camas — 40.000 Kz / diária</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-espresso mb-1">Data e Hora de Check-in *</label>
+                        <input type="datetime-local" id="bkCheckIn" required onchange="recalculateBookingPrice()" class="w-full px-3.5 py-2.5 rounded-xl border border-gold bg-white text-sm focus:outline-none focus:border-crimson">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-espresso mb-1">Data de Check-out (Até 12:00) *</label>
+                        <input type="date" id="bkCheckOut" required onchange="recalculateBookingPrice()" class="w-full px-3.5 py-2.5 rounded-xl border border-gold bg-white text-sm focus:outline-none focus:border-crimson">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-espresso mb-1">Estado do Pagamento *</label>
+                        <select id="bkPaymentStatus" onchange="togglePaymentMethodField()" class="w-full px-3.5 py-2.5 rounded-xl border border-gold bg-white text-sm font-bold text-espresso">
+                            <option value="Pago">Quarto Pago (Liquidado agora)</option>
+                            <option value="Por Pagar">Quarto Por Pagar (Pendente)</option>
+                        </select>
+                    </div>
+
+                    <div id="bkPaymentMethodWrapper">
+                        <label class="block text-xs font-bold text-espresso mb-1">Forma de Pagamento *</label>
+                        <select id="bkPaymentMethod" class="w-full px-3.5 py-2.5 rounded-xl border border-gold bg-white text-sm font-bold text-crimson">
+                            <option value="TPA">TPA (Multicaixa)</option>
+                            <option value="Cash">Cash (Dinheiro)</option>
+                            <option value="Transferência">Transferência Bancária</option>
+                        </select>
+                    </div>
+
+                    <div class="md:col-span-2 bg-ivory p-3.5 rounded-xl border border-gold flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold text-espresso block">Valor Total Calculado (Apenas Diárias • S/ Pequeno-Almoço):</span>
+                            <span id="bkSummaryText" class="text-[11px] text-espresso/75">1 diária × 25.000 Kz</span>
+                        </div>
+                        <div class="text-lg font-extrabold text-crimson" id="bkTotalDisplay">25.000 Kz</div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-espresso mb-1">Documento (BI/Passaporte) & Observações</label>
+                    <input type="text" id="bkNotes" placeholder="Ex: BI 004589214LA041" class="w-full px-3.5 py-2 rounded-xl border border-gold bg-white text-sm">
+                </div>
+
+                <div class="pt-3 border-t border-gold/40 flex justify-end gap-3">
+                    <button type="button" onclick="closeBookingModal()" class="px-4 py-2.5 rounded-xl border border-gold bg-white text-xs font-bold">Cancelar</button>
+                    <button type="submit" id="bkSubmitBtn" class="px-6 py-2.5 rounded-xl crimson-gradient text-white text-xs font-bold shadow">
+                        Confirmar Venda de Quarto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         4. CAIXA DE DIÁLOGO EXPLICATIVA DE CONFLITO / BLOQUEIO DE QUARTO
+    ========================================================================= -->
+    <div id="conflictDialogModal" class="fixed inset-0 bg-crimson-deep/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-ivory-light border-4 border-gold rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="crimson-gradient text-white p-5 flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-gold text-crimson-dark flex items-center justify-center shrink-0 shadow">
+                    <i data-lucide="shield-ban" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase bg-gold text-crimson-dark rounded">Operação Bloqueada</span>
+                    <h3 class="font-bold text-base mt-1">Quarto Indisponível</h3>
+                </div>
+            </div>
+            <div class="p-6 space-y-4">
+                <p id="conflictExplanationText" class="text-sm text-espresso leading-relaxed bg-white p-4 rounded-2xl border border-crimson/30 font-medium">
+                    <!-- Explicação detalhada inserida via JS -->
+                </p>
+                <button onclick="closeConflictDialog()" class="w-full crimson-gradient text-white font-bold py-3 rounded-xl text-xs shadow">
+                    Entendido — Escolher Outro Quarto ou Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         5. MODAL: RECEBER PAGAMENTO DE QUARTO POR PAGAR
+    ========================================================================= -->
+    <div id="settlePaymentModal" class="fixed inset-0 bg-espresso/65 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-ivory-light border-2 border-gold rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="crimson-gradient text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-sm">Liquidar Quarto Por Pagar</h3>
+                <button onclick="closeSettlePaymentModal()" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="confirmSettlePayment(event)" class="p-5 space-y-4">
+                <input type="hidden" id="settleBookingId">
+                <div id="settleBookingSummary" class="bg-white p-3.5 rounded-xl border border-gold text-xs space-y-1"></div>
+                <div>
+                    <label class="block text-xs font-bold text-espresso mb-1">Selecione a Forma de Pagamento *</label>
+                    <select id="settlePaymentMethodSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-gold bg-white text-sm font-bold text-crimson">
+                        <option value="TPA">TPA (Multicaixa)</option>
+                        <option value="Cash">Cash (Dinheiro)</option>
+                        <option value="Transferência">Transferência Bancária</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeSettlePaymentModal()" class="px-4 py-2 rounded-xl border border-gold bg-white text-xs font-bold">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Confirmar Pagamento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         6. MODAL: FECHO DE TURNO DO RECEPCIONISTA (ZERA PERFIL E VOLTA AO LOGIN)
+    ========================================================================= -->
+    <div id="closeShiftModal" class="fixed inset-0 bg-crimson-deep/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-ivory-light border-4 border-gold rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden">
+            <div class="crimson-gradient text-white p-5 flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gold text-crimson-dark flex items-center justify-center shrink-0">
+                    <i data-lucide="lock" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase bg-gold text-crimson-dark rounded">Fecho de Turno 24h</span>
+                    <h3 class="font-bold text-base mt-1">Encerrar Turno & Registar Estatísticas</h3>
+                </div>
+            </div>
+            <div class="p-6 space-y-4">
+                <div id="closeShiftSummaryBox" class="bg-white rounded-2xl p-4 border border-gold space-y-2 text-xs">
+                    <!-- Resumo financeiro do turno ativo do recepcionista -->
+                </div>
+                <p class="text-xs text-espresso/80 bg-gold-light/40 p-3 rounded-xl border border-gold">
+                    Ao confirmar o fecho: os valores acima serão lançados na <strong>Estatística Exclusiva do Administrador</strong>, o seu perfil será <strong>zerado</strong> para o próximo serviço e o sistema regressará à <strong>Tela de Login</strong> para o próximo recepcionista entrar.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                    <button onclick="executeCloseShiftAndLogout()" class="flex-1 crimson-gradient hover:opacity-95 text-white font-bold py-3 px-4 rounded-xl shadow text-xs flex items-center justify-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-bright"></i>
+                        Confirmar Fecho de Turno & Sair
+                    </button>
+                    <button onclick="closeCloseShiftModal()" class="py-3 px-4 rounded-xl border border-gold bg-white text-espresso font-bold text-xs">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         7. MODAL: POP-UP OBRIGATÓRIO DE ALERTA DE RESERVA (7 MARCOS)
+    ========================================================================= -->
+    <div id="alarmPopupModal" class="fixed inset-0 bg-crimson-deep/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-ivory-light border-4 border-gold rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden animate-urgent">
+            <div class="crimson-gradient text-white p-5 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-gold text-crimson-dark flex items-center justify-center shrink-0">
+                    <i data-lucide="bell-ring" class="w-7 h-7 animate-bell"></i>
+                </div>
+                <div>
+                    <span id="alarmMilestoneBadge" class="px-2.5 py-0.5 text-[10px] font-extrabold uppercase bg-gold text-crimson-dark rounded">ALERTA DE RESERVA</span>
+                    <h3 class="font-serif font-bold text-lg mt-1">LEMBRETE ANTI-ESQUECIMENTO</h3>
+                </div>
+            </div>
+            <div class="p-6 space-y-4">
+                <div id="alarmPopupBody" class="space-y-2"></div>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button onclick="acknowledgePopupAlert()" class="flex-1 crimson-gradient text-white font-bold py-3 px-4 rounded-xl shadow text-xs flex items-center justify-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-bright"></i>
+                        Confirmar Leitura (Ciente)
+                    </button>
+                    <button onclick="snoozePopupAlert()" class="py-3 px-4 rounded-xl border border-gold bg-white text-espresso font-bold text-xs">
+                        Adiar 10 min
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         8. MODAL: COMPROVATIVO OFICIAL & WHATSAPP
+    ========================================================================= -->
+    <div id="receiptModal" class="fixed inset-0 bg-espresso/65 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-ivory-light border-2 border-gold rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="crimson-gradient text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-bold text-sm">Comprovativo Oficial — Residencial Cantinho</h3>
+                <button onclick="closeReceiptModal()" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="printTargetArea" class="p-6 overflow-y-auto bg-white text-espresso space-y-3 text-xs"></div>
+            <div class="p-4 bg-ivory border-t border-gold/50 flex flex-wrap gap-2 justify-end">
+                <button onclick="copyReceiptText()" class="px-3.5 py-2 rounded-xl border border-gold bg-white font-bold text-xs">Copiar Texto</button>
+                <button onclick="window.print()" class="px-3.5 py-2 rounded-xl border border-gold bg-white font-bold text-xs">Imprimir</button>
+                <button id="receiptSendWhatsAppBtn" class="px-4 py-2 rounded-xl bg-emerald-700 text-white font-bold text-xs">Enviar WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         9. MODAL: ZERAR TODOS OS DADOS (EXCLUSIVO ADMINISTRADOR)
+    ========================================================================= -->
+    <div id="resetDataModal" class="fixed inset-0 bg-crimson-deep/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-ivory-light border-4 border-gold rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4">
+            <h3 class="font-bold text-base text-crimson flex items-center gap-2">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                Confirmar Limpeza Total de Dados
+            </h3>
+            <p class="text-xs text-espresso/80">
+                Esta acção apaga todas as vendas, reservas, histórico de turnos e liberta os 17 quartos. Para confirmar, escreva <strong>ZERAR</strong> abaixo:
+            </p>
+            <input type="text" id="resetConfirmWordInput" placeholder="Escreva ZERAR" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-crimson bg-white text-sm font-bold uppercase text-center">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeResetAllDataModal()" class="px-4 py-2 rounded-xl border border-gold bg-white text-xs font-bold">Cancelar</button>
+                <button onclick="executeResetAllData()" class="px-5 py-2 rounded-xl bg-crimson text-white text-xs font-bold">Limpar Agora</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =========================================================================
+         LÓGICA COMPLETA JAVASCRIPT
+    ========================================================================= -->
+    <script>
+        const HOTEL = {
+            name: 'RESIDENCIAL CANTINHO (CR)',
+            nif: '5000792993',
+            email: 'geral.cantodorepouso@hotmail.com',
+            phone: '+244 940 996 882',
+            whatsappCatalog: 'https://wa.me/c/244940996882',
+            checkInHour: '14:00',
+            checkOutHour: '12:00'
+        };
+
+        const ALERT_MILESTONES = [
+            { id: '48h', label: '48 horas antes', minutes: 48 * 60 },
+            { id: '24h', label: '24 horas antes', minutes: 24 * 60 },
+            { id: '12h', label: '12 horas antes', minutes: 12 * 60 },
+            { id: '6h',  label: '6 horas antes',  minutes: 6 * 60 },
+            { id: '3h',  label: '3 horas antes',  minutes: 3 * 60 },
+            { id: '2h',  label: '2 horas antes',  minutes: 2 * 60 },
+            { id: '1h30', label: '1 hora e 30 min antes', minutes: 90 }
+        ];
+
+        const ROOMS_CONFIG = [
+            { id: '001', floor: 'Rés-do-chão', price: 25000, desc: 'Diária Standard' },
+            { id: '002', floor: 'Rés-do-chão', price: 20000, price2Beds: 40000, isDualBed: true, desc: '1 Cama (20.000 Kz) / 2 Camas (40.000 Kz)' },
+            { id: '003', floor: 'Rés-do-chão', price: 25000, desc: 'Diária Standard' },
+            { id: '101', floor: '1º Andar', price: 40000, desc: 'Diária Superior' },
+            { id: '102', floor: '1º Andar', price: 25000, desc: 'Diária Standard' },
+            { id: '103', floor: '1º Andar', price: 25000, desc: 'Diária Standard' },
+            { id: '104', floor: '1º Andar', price: 45000, desc: 'Diária Executiva' },
+            { id: '105', floor: '1º Andar', price: 25000, desc: 'Diária Standard' },
+            { id: '106', floor: '1º Andar', price: 45000, desc: 'Diária Executiva' },
+            { id: '107', floor: '1º Andar', price: 45000, desc: 'Diária Executiva' },
+            { id: '108', floor: '1º Andar', price: 25000, desc: 'Diária Standard' },
+            { id: '201', floor: '2º Andar', price: 45000, desc: 'Diária Executiva' },
+            { id: '202', floor: '2º Andar', price: 25000, desc: 'Diária Standard' },
+            { id: '203', floor: '2º Andar', price: 25000, desc: 'Diária Standard' },
+            { id: '204', floor: '2º Andar', price: 25000, desc: 'Diária Standard' },
+            { id: '205', floor: '2º Andar', price: 60000, desc: 'Suíte Master CR' },
+            { id: '206', floor: '2º Andar', price: 60000, desc: 'Suíte Master CR' }
+        ];
+
+        const STORAGE_KEYS = {
+            USERS: 'cr_hotel_users_v3',
+            BOOKINGS: 'cr_hotel_bookings_v3',
+            HOUSEKEEPING: 'cr_hotel_housekeeping_v3',
+            SHIFT_LOGS: 'cr_hotel_shift_logs_v3',
+            SCHEDULE: 'cr_hotel_schedule_v3',
+            GOALS: 'cr_hotel_goals_v3'
+        };
+
+        let usersData = {
+            admin: { id: 'admin', name: 'Administrador Geral', pin: '1234', role: 'ADMIN' },
+            receptionists: [
+                { id: 'rec_1', name: 'Juvino Zua', pin: '1111', role: 'RECEPTIONIST' },
+                { id: 'rec_2', name: 'Belmira José', pin: '2222', role: 'RECEPTIONIST' },
+                { id: 'rec_3', name: 'Maria Pachio', pin: '3333', role: 'RECEPTIONIST' }
+            ]
+        };
+
+        let bookings = [];            // Vendas e Reservas ativas/históricas
+        let housekeepingQueue = [];   // Quartos deixados aguardando arrumação + histórico
+        let closedShiftLogs = [];     // Registos consolidados após cada fecho de turno (para Estatística Admin)
+        let scheduleMap = {};         // { "YYYY-MM-DD": "rec_1" }
+        let monthlyGoals = {
+            collective: 1500000,
+            individual: { rec_1: 500000, rec_2: 500000, rec_3: 500000 }
+        };
+
+        let currentUser = null;       // Utilizador logado no momento
+        let currentShiftStart = null; // Timestamp de início do turno atual
+        let soundEnabled = true;
+        let activePopupContext = null;
+        let snoozedUntil = {};
+        let currentReceiptText = '';
+
+        // ==================== INICIALIZAÇÃO ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAllStorage();
+            populateLoginSelect();
+            populateBookingRoomSelect();
+
+            const now = new Date();
+            document.getElementById('scheduleMonthPicker').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+
+            updateClock();
+            setInterval(updateClock, 1000);
+            setInterval(checkScheduledAlerts, 12000);
+            lucide.createIcons();
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'F2' && currentUser) {
+                    e.preventDefault();
+                    openBookingModal('WALKIN');
+                }
+            });
+        });
+
+        function loadAllStorage() {
+            const rawUsers = localStorage.getItem(STORAGE_KEYS.USERS);
+            if (rawUsers) usersData = JSON.parse(rawUsers);
+
+            const rawBookings = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
+            const rawHK = localStorage.getItem(STORAGE_KEYS.HOUSEKEEPING);
+            const rawShifts = localStorage.getItem(STORAGE_KEYS.SHIFT_LOGS);
+            const rawSched = localStorage.getItem(STORAGE_KEYS.SCHEDULE);
+            const rawGoals = localStorage.getItem(STORAGE_KEYS.GOALS);
+
+            if (rawShifts) closedShiftLogs = JSON.parse(rawShifts);
+            if (rawSched) scheduleMap = JSON.parse(rawSched);
+            if (rawGoals) monthlyGoals = JSON.parse(rawGoals);
+            if (rawHK) housekeepingQueue = JSON.parse(rawHK);
+
+            if (rawBookings) {
+                bookings = JSON.parse(rawBookings);
+            } else {
+                seedInitialOperationalData();
+            }
+        }
+
+        function saveAllStorage() {
+            localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersData));
+            localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
+            localStorage.setItem(STORAGE_KEYS.HOUSEKEEPING, JSON.stringify(housekeepingQueue));
+            localStorage.setItem(STORAGE_KEYS.SHIFT_LOGS, JSON.stringify(closedShiftLogs));
+            localStorage.setItem(STORAGE_KEYS.SCHEDULE, JSON.stringify(scheduleMap));
+            localStorage.setItem(STORAGE_KEYS.GOALS, JSON.stringify(monthlyGoals));
+            if (currentUser) renderAllAppViews();
+        }
+
+        function seedInitialOperationalData() {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const toISO = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            const toDate = d => d.toISOString().split('T')[0];
+
+            const yesterday = new Date(now.getTime() - 22 * 3600000);
+            const tomorrow = new Date(now.getTime() + 24 * 3600000);
+            const in75m = new Date(now.getTime() + 75 * 60000);
+            const in2Days = new Date(now.getTime() + 48 * 3600000);
+
+            bookings = [
+                {
+                    id: 'BK-1001',
+                    type: 'WALKIN',
+                    guestName: 'Dr. Joaquim Tavares',
+                    phone: '+244 934 110 554',
+                    room: '104',
+                    room002Variant: '',
+                    checkIn: toISO(yesterday),
+                    checkOut: toDate(tomorrow),
+                    nights: 2,
+                    dailyRate: 45000,
+                    totalPrice: 90000,
+                    paymentStatus: 'Pago',
+                    paymentMethod: 'TPA',
+                    status: 'OCCUPIED', // Vendido/Ocupado
+                    receptionistId: 'rec_1',
+                    receptionistName: 'Juvino Zua',
+                    shiftClosed: false,
+                    createdAt: yesterday.toISOString(),
+                    acknowledgedMilestones: { '48h': 'Juvino Zua', '24h': 'Juvino Zua', '12h': 'Juvino Zua', '6h': 'Juvino Zua', '3h': 'Juvino Zua', '2h': 'Juvino Zua', '1h30': 'Juvino Zua' },
+                    notes: 'BI 003819204LA032'
+                },
+                {
+                    id: 'BK-1002',
+                    type: 'WALKIN',
+                    guestName: 'Helena Isabel Domingos',
+                    phone: '+244 912 778 321',
+                    room: '002',
+                    room002Variant: '2 Camas',
+                    checkIn: toISO(now),
+                    checkOut: toDate(tomorrow),
+                    nights: 1,
+                    dailyRate: 40000,
+                    totalPrice: 40000,
+                    paymentStatus: 'Por Pagar',
+                    paymentMethod: '',
+                    status: 'OCCUPIED',
+                    receptionistId: 'rec_2',
+                    receptionistName: 'Belmira José',
+                    shiftClosed: false,
+                    createdAt: now.toISOString(),
+                    acknowledgedMilestones: {},
+                    notes: 'Paga no final do dia via TPA'
+                },
+                {
+                    id: 'BK-1003',
+                    type: 'RESERVATION',
+                    guestName: 'Carlos Alberto Mendes',
+                    phone: '+244 923 412 890',
+                    room: '205',
+                    room002Variant: '',
+                    checkIn: toISO(in75m),
+                    checkOut: toDate(in2Days),
+                    nights: 2,
+                    dailyRate: 60000,
+                    totalPrice: 120000,
+                    paymentStatus: 'Pago',
+                    paymentMethod: 'Transferência',
+                    status: 'RESERVED', // Reserva Agendada
+                    receptionistId: 'rec_1',
+                    receptionistName: 'Juvino Zua',
+                    shiftClosed: false,
+                    createdAt: now.toISOString(),
+                    acknowledgedMilestones: { '48h': 'Belmira José', '24h': 'Juvino Zua', '12h': 'Maria Pachio', '6h': 'Juvino Zua', '3h': 'Juvino Zua', '2h': 'Juvino Zua' },
+                    notes: 'Suíte Master reservada'
+                }
+            ];
+
+            // Quarto 102 já deixado recentemente para demonstração na zona de Camareiras
+            housekeepingQueue = [
+                {
+                    id: 'HK-501',
+                    room: '102',
+                    lastGuest: 'Manuel Francisco',
+                    leftAt: new Date(now.getTime() - 45 * 60000).toISOString(),
+                    checkedOutBy: 'Maria Pachio',
+                    status: 'PENDING', // PENDING = Aguardar Arrumação | CLEANED = Arrumado
+                    cleanedAt: null,
+                    cleanedConfirmedBy: null
+                }
+            ];
+
+            // Histórico de turnos já fechados no mês atual para demonstrar estatísticas ao Admin
+            closedShiftLogs = [
+                {
+                    id: 'SH-1',
+                    receptionistId: 'rec_1',
+                    receptionistName: 'Juvino Zua',
+                    closedAt: yesterday.toISOString(),
+                    roomsSold: 6,
+                    totalRevenue: 245000,
+                    tpa: 150000,
+                    cash: 50000,
+                    transfer: 45000
+                },
+                {
+                    id: 'SH-2',
+                    receptionistId: 'rec_2',
+                    receptionistName: 'Belmira José',
+                    closedAt: yesterday.toISOString(),
+                    roomsSold: 5,
+                    totalRevenue: 210000,
+                    tpa: 120000,
+                    cash: 90000,
+                    transfer: 0
+                },
+                {
+                    id: 'SH-3',
+                    receptionistId: 'rec_3',
+                    receptionistName: 'Maria Pachio',
+                    closedAt: yesterday.toISOString(),
+                    roomsSold: 7,
+                    totalRevenue: 315000,
+                    tpa: 200000,
+                    cash: 55000,
+                    transfer: 60000
+                }
+            ];
+
+            saveAllStorage();
+        }
+
+        // ==================== 1. AUTENTICAÇÃO LIMPA (LOGIN) ====================
+        function populateLoginSelect() {
+            const select = document.getElementById('loginUserSelect');
+            let html = `<option value="admin">Administrador — ${usersData.admin.name}</option>`;
+            usersData.receptionists.forEach(rec => {
+                html += `<option value="${rec.id}">Recepcionista — ${rec.name}</option>`;
+            });
+            select.innerHTML = html;
+        }
+
+        function toggleLoginPinVisibility() {
+            const input = document.getElementById('loginPinInput');
+            const icon = document.getElementById('loginPinEyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const selectedId = document.getElementById('loginUserSelect').value;
+            const enteredPin = document.getElementById('loginPinInput').value.trim();
+            const errorBox = document.getElementById('loginErrorMsg');
+
+            let matchedUser = null;
+            if (selectedId === 'admin' && usersData.admin.pin === enteredPin) {
+                matchedUser = { ...usersData.admin };
+            } else {
+                const rec = usersData.receptionists.find(r => r.id === selectedId && r.pin === enteredPin);
+                if (rec) matchedUser = { ...rec };
+            }
+
+            if (!matchedUser) {
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            errorBox.classList.add('hidden');
+            document.getElementById('loginPinInput').value = '';
+            currentUser = matchedUser;
+            currentShiftStart = new Date().toISOString();
+
+            // Registar presença automática no dia atual na escala 24h caso seja recepcionista
+            if (currentUser.role === 'RECEPTIONIST') {
+                const todayKey = new Date().toISOString().split('T')[0];
+                if (!scheduleMap[todayKey]) {
+                    scheduleMap[todayKey] = currentUser.id;
+                    saveAllStorage();
+                }
+            }
+
+            // Configurar UI conforme perfil (Admin vs Recepcionista)
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainAppContainer').classList.remove('hidden');
+            document.getElementById('mainAppContainer').classList.add('flex');
+
+            document.getElementById('loggedUserNameDisplay').textContent = currentUser.name;
+            const roleBadge = document.getElementById('loggedUserRoleBadge');
+            const closeShiftBtn = document.getElementById('closeShiftHeaderBtn');
+            const adminLogoutBtn = document.getElementById('adminLogoutHeaderBtn');
+            const adminStatsNav = document.getElementById('adminStatsNavBtn');
+            const adminManageNav = document.getElementById('adminManageNavBtn');
+            const genSchedBtn = document.getElementById('generateScheduleBtn');
+
+            if (currentUser.role === 'ADMIN') {
+                roleBadge.textContent = 'Administrador';
+                roleBadge.className = 'px-1.5 py-0.5 rounded bg-gold text-crimson-dark text-[10px] font-extrabold uppercase mr-1';
+                closeShiftBtn.classList.add('hidden');
+                adminLogoutBtn.classList.remove('hidden');
+                adminLogoutBtn.classList.add('flex');
+                adminStatsNav.classList.remove('hidden');
+                adminStatsNav.classList.add('flex');
+                adminManageNav.classList.remove('hidden');
+                adminManageNav.classList.add('flex');
+                genSchedBtn.classList.remove('hidden');
+                document.getElementById('shiftRevenueCardLabel').textContent = 'Faturação Ativa Total';
+            } else {
+                roleBadge.textContent = 'Turno 24h';
+                roleBadge.className = 'px-1.5 py-0.5 rounded bg-crimson text-white text-[10px] font-bold uppercase mr-1';
+                closeShiftBtn.classList.remove('hidden');
+                adminLogoutBtn.classList.add('hidden');
+                adminLogoutBtn.classList.remove('flex');
+                adminStatsNav.classList.add('hidden');
+                adminStatsNav.classList.remove('flex');
+                adminManageNav.classList.add('hidden');
+                adminManageNav.classList.remove('flex');
+                genSchedBtn.classList.add('hidden');
+                document.getElementById('shiftRevenueCardLabel').textContent = 'Faturação do Meu Turno';
+            }
+
+            switchTab('dashboard');
+            renderAllAppViews();
+            setTimeout(checkScheduledAlerts, 800);
+            showToast(`Bem-vindo(a), ${currentUser.name}!`);
+        }
+
+        function logoutToLogin() {
+            currentUser = null;
+            currentShiftStart = null;
+            document.getElementById('mainAppContainer').classList.add('hidden');
+            document.getElementById('mainAppContainer').classList.remove('flex');
+            populateLoginSelect();
+            document.getElementById('loginScreen').classList.remove('hidden');
+        }
+
+        // ==================== 2. BLOQUEIO DE QUARTOS JÁ VENDIDOS OU RESERVADOS ====================
+        function checkRoomConflict(roomId, newCheckInStr, newCheckOutStr) {
+            const newStart = new Date(newCheckInStr);
+            const newEnd = new Date(newCheckOutStr + 'T12:00:00');
+
+            // 1. Verificar se o quarto está atualmente VENDIDO / OCUPADO
+            const occupiedNow = bookings.find(b => b.room === roomId && b.status === 'OCCUPIED');
+            if (occupiedNow) {
+                const occEnd = new Date(occupiedNow.checkOut + 'T12:00:00');
+                if (newStart < occEnd) {
+                    return {
+                        conflict: true,
+                        reason: `Não é possível vender ou reservar o Quarto ${roomId} porque ele já se encontra VENDIDO / OCUPADO pelo hóspede "${occupiedNow.guestName}" (Tel: ${occupiedNow.phone}), com check-out previsto para ${formatDateOnly(occupiedNow.checkOut)} às 12:00.`
+                    };
+                }
+            }
+
+            // 2. Verificar conflito de datas com qualquer RESERVA ativa para o mesmo quarto
+            const conflictingRes = bookings.find(b => {
+                if (b.room !== roomId || b.status !== 'RESERVED') return false;
+                const resStart = new Date(b.checkIn);
+                const resEnd = new Date(b.checkOut + 'T12:00:00');
+                return (newStart < resEnd && newEnd > resStart);
+            });
+
+            if (conflictingRes) {
+                return {
+                    conflict: true,
+                    reason: `Não é possível vender ou reservar o Quarto ${roomId} porque já existe uma RESERVA ATIVA para "${conflictingRes.guestName}" (Tel: ${conflictingRes.phone}) entre ${formatDateTime(conflictingRes.checkIn)} e ${formatDateOnly(conflictingRes.checkOut)} (12:00).`
+                };
+            }
+
+            return { conflict: false };
+        }
+
+        function showConflictDialog(reasonText) {
+            document.getElementById('conflictExplanationText').textContent = reasonText;
+            const modal = document.getElementById('conflictDialogModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeConflictDialog() {
+            const modal = document.getElementById('conflictDialogModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==================== VENDA DE QUARTO & RESERVA ====================
+        function populateBookingRoomSelect() {
+            const select = document.getElementById('bkRoomSelect');
+            select.innerHTML = ROOMS_CONFIG.map(r => {
+                const p = r.isDualBed ? '20.000 Kz (1c) / 40.000 Kz (2c)' : `${formatKz(r.price)}/diária`;
+                return `<option value="${r.id}">Quarto ${r.id} (${r.floor}) — ${p}</option>`;
+            }).join('');
+        }
+
+        function openBookingModal(mode = 'WALKIN', preselectedRoom = null) {
+            document.getElementById('bookingModeInput').value = mode;
+            document.getElementById('bkGuestName').value = '';
+            document.getElementById('bkGuestPhone').value = '';
+            document.getElementById('bkNotes').value = '';
+
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const tomorrow = new Date(now.getTime() + 86400000).toISOString().split('T')[0];
+
+            if (mode === 'WALKIN') {
+                document.getElementById('bookingModalTitle').innerHTML = `<i data-lucide="key-round" class="w-5 h-5 text-gold-bright"></i> Vender Quarto Agora (Entrada Imediata)`;
+                document.getElementById('bkSubmitBtn').textContent = 'Concluir Venda do Quarto';
+                document.getElementById('bkCheckIn').value = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            } else {
+                document.getElementById('bookingModalTitle').innerHTML = `<i data-lucide="calendar-plus" class="w-5 h-5 text-gold-bright"></i> Agendar Nova Reserva`;
+                document.getElementById('bkSubmitBtn').textContent = 'Confirmar Reserva & 7 Alertas';
+                document.getElementById('bkCheckIn').value = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T14:00`;
+            }
+
+            document.getElementById('bkCheckOut').value = tomorrow;
+            if (preselectedRoom) document.getElementById('bkRoomSelect').value = preselectedRoom;
+
+            document.getElementById('bkPaymentStatus').value = 'Pago';
+            togglePaymentMethodField();
+            recalculateBookingPrice();
+
+            const modal = document.getElementById('bookingModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeBookingModal() {
+            const modal = document.getElementById('bookingModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function togglePaymentMethodField() {
+            const status = document.getElementById('bkPaymentStatus').value;
+            const wrapper = document.getElementById('bkPaymentMethodWrapper');
+            if (status === 'Pago') {
+                wrapper.classList.remove('hidden');
+            } else {
+                wrapper.classList.add('hidden');
+            }
+        }
+
+        function getRoomRate(roomId, variant002) {
+            const room = ROOMS_CONFIG.find(r => r.id === roomId);
+            if (!room) return 25000;
+            if (room.id === '002') return variant002 === '2 Camas' ? 40000 : 20000;
+            return room.price;
+        }
+
+        function recalculateBookingPrice() {
+            const roomId = document.getElementById('bkRoomSelect').value;
+            const opt002 = document.getElementById('bkRoom002Wrapper');
+            if (roomId === '002') opt002.classList.remove('hidden');
+            else opt002.classList.add('hidden');
+
+            const variant = document.getElementById('bkRoom002Variant').value;
+            const rate = getRoomRate(roomId, variant);
+            const inVal = document.getElementById('bkCheckIn').value;
+            const outVal = document.getElementById('bkCheckOut').value;
+
+            let nights = 1;
+            if (inVal && outVal) {
+                const diff = Math.round((new Date(outVal) - new Date(inVal.split('T')[0])) / 86400000);
+                nights = diff > 0 ? diff : 1;
+            }
+            const total = nights * rate;
+            document.getElementById('bkSummaryText').textContent = `${nights} diária(s) × ${formatKz(rate)}`;
+            document.getElementById('bkTotalDisplay').textContent = formatKz(total);
+            return { nights, rate, total, variant: roomId === '002' ? variant : '' };
+        }
+
+        function submitBookingForm(e) {
+            e.preventDefault();
+            const mode = document.getElementById('bookingModeInput').value;
+            const roomId = document.getElementById('bkRoomSelect').value;
+            const checkInVal = document.getElementById('bkCheckIn').value;
+            const checkOutVal = document.getElementById('bkCheckOut').value;
+
+            // REGRA 1: Verificar conflito/ocupação antes de permitir vender ou reservar
+            const conflictCheck = checkRoomConflict(roomId, checkInVal, checkOutVal);
+            if (conflictCheck.conflict) {
+                showConflictDialog(conflictCheck.reason);
+                return;
+            }
+
+            const calc = recalculateBookingPrice();
+            const payStatus = document.getElementById('bkPaymentStatus').value;
+            const payMethod = payStatus === 'Pago' ? document.getElementById('bkPaymentMethod').value : '';
+
+            const newBooking = {
+                id: 'BK-' + Date.now(),
+                type: mode,
+                guestName: document.getElementById('bkGuestName').value.trim(),
+                phone: document.getElementById('bkGuestPhone').value.trim(),
+                room: roomId,
+                room002Variant: calc.variant,
+                checkIn: checkInVal,
+                checkOut: checkOutVal,
+                nights: calc.nights,
+                dailyRate: calc.rate,
+                totalPrice: calc.total,
+                paymentStatus: payStatus,
+                paymentMethod: payMethod,
+                status: mode === 'WALKIN' ? 'OCCUPIED' : 'RESERVED',
+                receptionistId: currentUser.id,
+                receptionistName: currentUser.name,
+                shiftClosed: false,
+                createdAt: new Date().toISOString(),
+                acknowledgedMilestones: {},
+                notes: document.getElementById('bkNotes').value.trim()
+            };
+
+            bookings.unshift(newBooking);
+            closeBookingModal();
+            saveAllStorage();
+            showToast(mode === 'WALKIN'
+                ? `Quarto ${roomId} vendido com sucesso para ${newBooking.guestName}!`
+                : `Reserva do Quarto ${roomId} agendada com 7 alertas ativos!`);
+        }
+
+        function convertReservationToCheckIn(bookingId) {
+            const bk = bookings.find(b => b.id === bookingId);
+            if (!bk) return;
+
+            // Verificar se o quarto não está ocupado por outro cliente antes de fazer check-in
+            const occupiedOther = bookings.find(b => b.id !== bookingId && b.room === bk.room && b.status === 'OCCUPIED');
+            if (occupiedOther) {
+                showConflictDialog(`Não é possível concluir o Check-in do Quarto ${bk.room} porque ainda está ocupado por "${occupiedOther.guestName}". Faça primeiro o Check-out (Deixar Quarto) do hóspede anterior.`);
+                return;
+            }
+
+            bk.status = 'OCCUPIED';
+            bk.receptionistId = currentUser.id;
+            bk.receptionistName = currentUser.name;
+            bk.shiftClosed = false;
+            saveAllStorage();
+            showToast(`Check-in realizado! Quarto ${bk.room} agora está Ocupado.`);
+        }
+
+        // ==================== 3. MARCAR QUARTO DEIXADO -> ZONA DAS CAMAREIRAS ====================
+        function markRoomAsLeft(bookingId) {
+            const bk = bookings.find(b => b.id === bookingId);
+            if (!bk) return;
+
+            bk.status = 'LEFT'; // Quarto Deixado
+            bk.leftAt = new Date().toISOString();
+
+            // Enviar automaticamente para a Zona de Consulta das Camareiras
+            housekeepingQueue.unshift({
+                id: 'HK-' + Date.now(),
+                room: bk.room,
+                lastGuest: bk.guestName,
+                leftAt: bk.leftAt,
+                checkedOutBy: currentUser.name,
+                status: 'PENDING',
+                cleanedAt: null,
+                cleanedConfirmedBy: null
+            });
+
+            saveAllStorage();
+            showToast(`Quarto ${bk.room} marcado como DEIXADO e enviado para a lista das Camareiras!`);
+        }
+
+        function markRoomAsCleaned(hkId) {
+            const item = housekeepingQueue.find(h => h.id === hkId);
+            if (!item) return;
+            item.status = 'CLEANED';
+            item.cleanedAt = new Date().toISOString();
+            item.cleanedConfirmedBy = currentUser.name;
+            saveAllStorage();
+            showToast(`Quarto ${item.room} marcado como ARRUMADO e disponível para venda!`);
+        }
+
+        function printHousekeepingList() {
+            const pending = housekeepingQueue.filter(h => h.status === 'PENDING');
+            const area = document.getElementById('printTargetArea');
+            area.innerHTML = `
+                <div class="border-2 border-gold p-5 rounded-2xl space-y-4">
+                    <div class="border-b border-gold pb-2">
+                        <h3 class="font-serif font-bold text-base text-crimson">${HOTEL.name} — Lista de Arrumação (Camareiras)</h3>
+                        <p class="text-[11px] text-espresso/75">Emitido em: ${new Date().toLocaleString('pt-PT')} • Recepção: ${currentUser.name}</p>
+                    </div>
+                    ${pending.length === 0 ? '<p>Nenhum quarto pendente de arrumação no momento.</p>' : `
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-gold">
+                                    <th class="py-2">Quarto</th>
+                                    <th class="py-2">Piso</th>
+                                    <th class="py-2">Hora da Saída</th>
+                                    <th class="py-2">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${pending.map(p => {
+                                    const r = ROOMS_CONFIG.find(x => x.id === p.room);
+                                    return `<tr class="border-b border-gold/30">
+                                        <td class="py-2 font-bold">Quarto ${p.room}</td>
+                                        <td class="py-2">${r ? r.floor : '-'}</td>
+                                        <td class="py-2">${formatDateTime(p.leftAt)}</td>
+                                        <td class="py-2">[ ] Arrumado</td>
+                                    </tr>`;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    `}
+                </div>
+            `;
+            window.print();
+        }
+
+        function copyHousekeepingList() {
+            const pending = housekeepingQueue.filter(h => h.status === 'PENDING');
+            const lines = pending.length === 0
+                ? 'Nenhum quarto pendente de arrumação no momento.'
+                : pending.map(p => {
+                    const r = ROOMS_CONFIG.find(x => x.id === p.room);
+                    return `• Quarto ${p.room} (${r ? r.floor : ''}) — Deixado às ${formatTimeOnly(p.leftAt)}`;
+                }).join('\n');
+
+            const text = `*${HOTEL.name} — QUARTOS PARA ARRUMAR (CAMAREIRAS)*\n${lines}`;
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Lista de arrumação copiada para enviar às camareiras!');
+        }
+
+        // ==================== RECEBER PAGAMENTO DE QUARTO POR PAGAR ====================
+        function openSettlePaymentModal(bookingId) {
+            const bk = bookings.find(b => b.id === bookingId);
+            if (!bk) return;
+            document.getElementById('settleBookingId').value = bk.id;
+            document.getElementById('settleBookingSummary').innerHTML = `
+                <div><strong>Hóspede:</strong> ${bk.guestName} (${bk.phone})</div>
+                <div><strong>Quarto:</strong> ${bk.room} • ${bk.nights} diária(s)</div>
+                <div class="text-crimson font-extrabold text-sm pt-1">Valor a Receber: ${formatKz(bk.totalPrice)}</div>
+            `;
+            const modal = document.getElementById('settlePaymentModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettlePaymentModal() {
+            const modal = document.getElementById('settlePaymentModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmSettlePayment(e) {
+            e.preventDefault();
+            const id = document.getElementById('settleBookingId').value;
+            const method = document.getElementById('settlePaymentMethodSelect').value;
+            const bk = bookings.find(b => b.id === id);
+            if (bk) {
+                bk.paymentStatus = 'Pago';
+                bk.paymentMethod = method;
+                bk.receptionistId = currentUser.id;
+                bk.receptionistName = currentUser.name;
+                bk.shiftClosed = false;
+                saveAllStorage();
+                showToast(`Pagamento de ${formatKz(bk.totalPrice)} registado via ${method}!`);
+            }
+            closeSettlePaymentModal();
+        }
+
+        // ==================== 4. FECHO DE TURNO DO RECEPCIONISTA ====================
+        function getActiveShiftMetricsForUser(userId) {
+            const userShiftBookings = bookings.filter(b =>
+                b.receptionistId === userId && !b.shiftClosed
+            );
+            const paidBookings = userShiftBookings.filter(b => b.paymentStatus === 'Pago');
+
+            const tpa = paidBookings.filter(b => b.paymentMethod === 'TPA').reduce((s, b) => s + b.totalPrice, 0);
+            const cash = paidBookings.filter(b => b.paymentMethod === 'Cash').reduce((s, b) => s + b.totalPrice, 0);
+            const transfer = paidBookings.filter(b => b.paymentMethod === 'Transferência').reduce((s, b) => s + b.totalPrice, 0);
+            const totalRevenue = tpa + cash + transfer;
+
+            return {
+                bookings: userShiftBookings,
+                roomsSold: userShiftBookings.length,
+                tpa,
+                cash,
+                transfer,
+                totalRevenue
+            };
+        }
+
+        function openCloseShiftModal() {
+            if (!currentUser || currentUser.role !== 'RECEPTIONIST') return;
+            const metrics = getActiveShiftMetricsForUser(currentUser.id);
+
+            document.getElementById('closeShiftSummaryBox').innerHTML = `
+                <div class="flex justify-between"><span>Recepcionista:</span><strong>${currentUser.name}</strong></div>
+                <div class="flex justify-between"><span>Regime:</span><strong>Turno 24h (08:00 às 08:00)</strong></div>
+                <div class="flex justify-between"><span>Quartos Vendidos/Registados no Turno:</span><strong>${metrics.roomsSold}</strong></div>
+                <div class="border-t border-gold/40 my-1.5"></div>
+                <div class="flex justify-between"><span>Total TPA:</span><strong>${formatKz(metrics.tpa)}</strong></div>
+                <div class="flex justify-between"><span>Total Cash:</span><strong>${formatKz(metrics.cash)}</strong></div>
+                <div class="flex justify-between"><span>Total Transferência:</span><strong>${formatKz(metrics.transfer)}</strong></div>
+                <div class="flex justify-between text-sm text-crimson font-extrabold pt-1 border-t border-gold/40">
+                    <span>Total Faturado no Turno:</span><span>${formatKz(metrics.totalRevenue)}</span>
+                </div>
+            `;
+
+            const modal = document.getElementById('closeShiftModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeCloseShiftModal() {
+            const modal = document.getElementById('closeShiftModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeCloseShiftAndLogout() {
+            if (!currentUser || currentUser.role !== 'RECEPTIONIST') return;
+            const metrics = getActiveShiftMetricsForUser(currentUser.id);
+
+            // 1. Consolidar e lançar os dados nas Estatísticas (vistas apenas pelo Administrador)
+            closedShiftLogs.push({
+                id: 'SH-' + Date.now(),
+                receptionistId: currentUser.id,
+                receptionistName: currentUser.name,
+                closedAt: new Date().toISOString(),
+                roomsSold: metrics.roomsSold,
+                totalRevenue: metrics.totalRevenue,
+                tpa: metrics.tpa,
+                cash: metrics.cash,
+                transfer: metrics.transfer
+            });
+
+            // 2. Zerar o perfil do recepcionista marcando todas as movimentações do turno como encerradas
+            bookings.forEach(b => {
+                if (b.receptionistId === currentUser.id && !b.shiftClosed) {
+                    b.shiftClosed = true;
+                }
+            });
+
+            saveAllStorage();
+            closeCloseShiftModal();
+            showToast(`Turno de ${currentUser.name} fechado! Dados enviados para Estatísticas do Admin.`);
+
+            // 3. Regressar imediatamente para a Tela de Acesso (Login) para o próximo recepcionista entrar
+            setTimeout(() => {
+                logoutToLogin();
+            }, 400);
+        }
+
+        // ==================== 5. BUSCA DO HÓSPEDE POR TELEFONE & NOME ====================
+        function normalizePhone(str) {
+            return (str || '').replace(/\D/g, '');
+        }
+
+        function handleQuickPhoneSearch() {
+            const query = document.getElementById('quickPhoneSearchInput').value.trim();
+            const resultBox = document.getElementById('quickPhoneSearchResult');
+            if (!query) {
+                resultBox.textContent = 'Digite o número de telefone para localizar o hóspede.';
+                return;
+            }
+            const qLower = query.toLowerCase();
+            const qDigits = normalizePhone(query);
+
+            const match = bookings.find(b => {
+                const phoneDigits = normalizePhone(b.phone);
+                return (qDigits.length >= 3 && phoneDigits.includes(qDigits)) ||
+                       b.guestName.toLowerCase().includes(qLower) ||
+                       b.room.includes(qLower);
+            });
+
+            if (match) {
+                const statusPt = match.status === 'OCCUPIED' ? 'Ocupado' : match.status === 'RESERVED' ? 'Reservado' : 'Deixado';
+                resultBox.innerHTML = `<span class="text-crimson font-bold">Encontrado:</span> ${match.guestName} (${match.phone}) — <strong>Quarto ${match.room}</strong> [${statusPt}]`;
+            } else {
+                resultBox.textContent = 'Nenhum hóspede encontrado com este telefone ou nome.';
+            }
+        }
+
+        function goToSalesWithSearch() {
+            const q = document.getElementById('quickPhoneSearchInput').value;
+            document.getElementById('salesSearchInput').value = q;
+            switchTab('sales');
+            renderSalesTable();
+        }
+
+        // ==================== RENDERIZAÇÃO GERAL ====================
+        function renderAllAppViews() {
+            renderDashboard();
+            renderSalesTable();
+            renderHousekeepingView();
+            renderRoomsMap();
+            renderAlertsView();
+            renderScheduleCalendar();
+            if (currentUser && currentUser.role === 'ADMIN') {
+                renderAdminStats();
+                renderAdminManagement();
+            }
+            lucide.createIcons();
+        }
+
+        function renderDashboard() {
+            const isAdmin = currentUser && currentUser.role === 'ADMIN';
+
+            // Métricas financeiras do turno (Recepcionista vê apenas o seu turno ativo zerável; Admin vê o total ativo)
+            let rev = 0, tpa = 0, cash = 0, transfer = 0;
+            if (isAdmin) {
+                const paidAll = bookings.filter(b => b.paymentStatus === 'Pago' && !b.shiftClosed);
+                tpa = paidAll.filter(b => b.paymentMethod === 'TPA').reduce((s, b) => s + b.totalPrice, 0);
+                cash = paidAll.filter(b => b.paymentMethod === 'Cash').reduce((s, b) => s + b.totalPrice, 0);
+                transfer = paidAll.filter(b => b.paymentMethod === 'Transferência').reduce((s, b) => s + b.totalPrice, 0);
+                rev = tpa + cash + transfer;
+            } else if (currentUser) {
+                const m = getActiveShiftMetricsForUser(currentUser.id);
+                rev = m.totalRevenue; tpa = m.tpa; cash = m.cash; transfer = m.transfer;
+            }
+
+            document.getElementById('statShiftRevenue').textContent = formatKz(rev);
+            document.getElementById('statShiftMethods').textContent = `TPA: ${formatKz(tpa)} • Cash: ${formatKz(cash)} • Transf: ${formatKz(transfer)}`;
+
+            const paidCount = bookings.filter(b => b.paymentStatus === 'Pago' && b.status !== 'LEFT').length;
+            const unpaidList = bookings.filter(b => b.paymentStatus === 'Por Pagar' && b.status !== 'CANCELLED');
+            const unpaidTotal = unpaidList.reduce((s, b) => s + b.totalPrice, 0);
+            const leftCount = bookings.filter(b => b.status === 'LEFT').length;
+
+            document.getElementById('statPaidRooms').textContent = paidCount;
+            document.getElementById('statUnpaidRooms').textContent = unpaidList.length;
+            document.getElementById('statUnpaidTotalAmount').textContent = `${formatKz(unpaidTotal)} pendentes`;
+            document.getElementById('statLeftRooms').textContent = leftCount;
+
+            const navUnpaid = document.getElementById('navUnpaidBadge');
+            if (unpaidList.length > 0) {
+                navUnpaid.textContent = unpaidList.length;
+                navUnpaid.classList.remove('hidden');
+            } else {
+                navUnpaid.classList.add('hidden');
+            }
+
+            const pendingHK = housekeepingQueue.filter(h => h.status === 'PENDING').length;
+            document.getElementById('dashCleanCountText').textContent = `${pendingHK} para arrumar`;
+            const navHK = document.getElementById('navHousekeepingBadge');
+            if (pendingHK > 0) {
+                navHK.textContent = pendingHK;
+                navHK.classList.remove('hidden');
+            } else {
+                navHK.classList.add('hidden');
+            }
+
+            const occupiedRooms = bookings.filter(b => b.status === 'OCCUPIED').map(b => b.room);
+            const cleaningRooms = housekeepingQueue.filter(h => h.status === 'PENDING').map(h => h.room);
+            const freeRoomsCount = ROOMS_CONFIG.filter(r => !occupiedRooms.includes(r.id) && !cleaningRooms.includes(r.id)).length;
+            document.getElementById('dashFreeCountText').textContent = `${freeRoomsCount} livres`;
+
+            // Banner de Metas Mensais no Dashboard (Exclusivo Admin)
+            const goalBanner = document.getElementById('adminGoalBanner');
+            if (isAdmin) {
+                goalBanner.classList.remove('hidden');
+                const goalStatus = evaluateMonthlyGoalsStatus();
+                const dot = document.getElementById('navGoalAlertDot');
+                if (goalStatus.anyAchieved) dot.classList.remove('hidden');
+                else dot.classList.add('hidden');
+
+                document.getElementById('adminGoalBannerContent').innerHTML = `
+                    <div class="p-3 rounded-xl border ${goalStatus.collective.achieved ? 'bg-emerald-50 border-emerald-400' : 'bg-ivory border-gold'}">
+                        <div class="flex items-center justify-between font-bold">
+                            <span>Meta Coletiva da Equipa:</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] ${goalStatus.collective.achieved ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}">
+                                ${goalStatus.collective.achieved ? 'OBJECTIVO ALCANÇADO!' : 'EM ANDAMENTO'}
+                            </span>
+                        </div>
+                        <div class="mt-1 text-espresso/80">
+                            Realizado: <strong>${formatKz(goalStatus.collective.actual)}</strong> / Meta: <strong>${formatKz(goalStatus.collective.target)}</strong> (${goalStatus.collective.percent}%)
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-xl border border-gold bg-ivory space-y-1">
+                        <div class="font-bold text-espresso">Metas Individuais no Mês:</div>
+                        ${goalStatus.individuals.map(ind => `
+                            <div class="flex justify-between items-center text-[11px]">
+                                <span>${ind.name}: <strong>${formatKz(ind.actual)}</strong> / ${formatKz(ind.target)}</span>
+                                <span class="font-bold ${ind.achieved ? 'text-emerald-700' : 'text-crimson'}">
+                                    ${ind.achieved ? '✔ Alcançado' : `${ind.percent}%`}
+                                </span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                goalBanner.classList.add('hidden');
+            }
+
+            // Lista de Movimento Ativo no Dashboard
+            const activeMovements = bookings.filter(b => b.status === 'OCCUPIED' || b.status === 'RESERVED').slice(0, 6);
+            const prioBox = document.getElementById('dashboardPriorityList');
+            if (activeMovements.length === 0) {
+                prioBox.innerHTML = `<p class="text-xs text-espresso/60 py-6 text-center">Nenhum quarto ocupado ou reservado no momento.</p>`;
+            } else {
+                prioBox.innerHTML = activeMovements.map(b => `
+                    <div class="pt-3 first:pt-0 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold text-white ${b.status === 'OCCUPIED' ? 'bg-crimson' : 'bg-amber-500'}">
+                                    Quarto ${b.room} • ${b.status === 'OCCUPIED' ? 'Vendido/Ocupado' : 'Reservado'}
+                                </span>
+                                <strong class="text-xs text-espresso">${b.guestName}</strong>
+                                <span class="text-[11px] text-espresso/70">(${b.phone})</span>
+                            </div>
+                            <p class="text-[11px] text-espresso/70 mt-0.5">
+                                Entrada: ${formatDateTime(b.checkIn)} • Saída: ${formatDateOnly(b.checkOut)} (12:00) • <strong>${formatKz(b.totalPrice)}</strong> (${b.paymentStatus})
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            ${b.paymentStatus === 'Por Pagar' ? `
+                                <button onclick="openSettlePaymentModal('${b.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-bold">Receber</button>
+                            ` : ''}
+                            ${b.status === 'RESERVED' ? `
+                                <button onclick="convertReservationToCheckIn('${b.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">Check-in</button>
+                            ` : `
+                                <button onclick="markRoomAsLeft('${b.id}')" class="px-2.5 py-1 rounded-lg bg-sky-700 text-white text-[11px] font-bold">Deixar Quarto</button>
+                            `}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderSalesTable() {
+            const search = (document.getElementById('salesSearchInput').value || '').trim();
+            const searchLower = search.toLowerCase();
+            const searchDigits = normalizePhone(search);
+            const cat = document.getElementById('salesCategoryFilter').value;
+
+            const filtered = bookings.filter(b => {
+                const phoneDigits = normalizePhone(b.phone);
+                const matchesSearch = !search ||
+                    b.guestName.toLowerCase().includes(searchLower) ||
+                    b.room.toLowerCase().includes(searchLower) ||
+                    (searchDigits.length >= 2 && phoneDigits.includes(searchDigits));
+
+                if (!matchesSearch) return false;
+                if (cat === 'OCCUPIED') return b.status === 'OCCUPIED';
+                if (cat === 'RESERVED') return b.status === 'RESERVED';
+                if (cat === 'UNPAID') return b.paymentStatus === 'Por Pagar';
+                if (cat === 'PAID') return b.paymentStatus === 'Pago';
+                if (cat === 'LEFT') return b.status === 'LEFT';
+                return true;
+            });
+
+            const tbody = document.getElementById('salesTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-espresso/60">Nenhum registo encontrado.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(b => {
+                const roomLabel = b.room === '002' && b.room002Variant ? `Quarto 002 (${b.room002Variant})` : `Quarto ${b.room}`;
+                const statusBadge = b.status === 'OCCUPIED'
+                    ? `<span class="px-2 py-0.5 rounded-full bg-crimson/10 text-crimson border border-crimson/30 font-bold text-[10px]">Vendido / Ocupado</span>`
+                    : b.status === 'RESERVED'
+                    ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[10px]">Reservado</span>`
+                    : `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-300 font-bold text-[10px]">Deixado (Check-out)</span>`;
+
+                return `
+                    <tr class="hover:bg-ivory/60">
+                        <td class="py-3 px-4">
+                            <div class="font-bold text-espresso">${b.guestName}</div>
+                            <div class="text-[11px] text-crimson font-semibold">${b.phone}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <div class="font-bold text-espresso">${roomLabel}</div>
+                            <div class="text-[11px] text-espresso/70">${b.nights} diária(s) • S/ Peq. Almoço</div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <div><strong>In:</strong> ${formatDateTime(b.checkIn)}</div>
+                            <div class="text-espresso/70"><strong>Out:</strong> ${formatDateOnly(b.checkOut)} (12h)</div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <div class="font-extrabold text-espresso">${formatKz(b.totalPrice)}</div>
+                            ${b.paymentStatus === 'Pago'
+                                ? `<span class="text-[11px] font-bold text-emerald-700">✔ Pago (${b.paymentMethod})</span>`
+                                : `<span class="text-[11px] font-bold text-amber-600">● Por Pagar</span>`
+                            }
+                        </td>
+                        <td class="py-3 px-4">
+                            ${statusBadge}
+                            <div class="text-[10px] text-espresso/65 mt-1">Resp: ${b.receptionistName}</div>
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <div class="inline-flex items-center gap-1.5">
+                                ${b.paymentStatus === 'Por Pagar' ? `
+                                    <button onclick="openSettlePaymentModal('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px]">
+                                        Receber Pgto
+                                    </button>
+                                ` : ''}
+                                ${b.status === 'RESERVED' ? `
+                                    <button onclick="convertReservationToCheckIn('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">
+                                        Check-in
+                                    </button>
+                                ` : ''}
+                                ${b.status === 'OCCUPIED' ? `
+                                    <button onclick="markRoomAsLeft('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold text-[11px]">
+                                        Deixar Quarto
+                                    </button>
+                                ` : ''}
+                                <button onclick="openReceiptModal('${b.id}')" title="Comprovativo & WhatsApp" class="p-1.5 rounded-lg border border-gold hover:bg-ivory text-crimson">
+                                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderHousekeepingView() {
+            const pending = housekeepingQueue.filter(h => h.status === 'PENDING');
+            const cleaned = housekeepingQueue.filter(h => h.status === 'CLEANED').slice(0, 8);
+
+            const grid = document.getElementById('housekeepingCardsGrid');
+            if (pending.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 border border-gold/50 text-center text-xs text-espresso/65">
+                    Todos os quartos deixados já foram arrumados! Nenhum quarto pendente para as camareiras.
+                </div>`;
+            } else {
+                grid.innerHTML = pending.map(item => {
+                    const roomInfo = ROOMS_CONFIG.find(r => r.id === item.room);
+                    return `
+                        <div class="bg-white rounded-2xl border-2 border-sky-400 p-4 shadow-xs flex flex-col justify-between gap-3">
+                            <div>
+                                <div class="flex items-center justify-between">
+                                    <span class="font-serif font-bold text-lg text-crimson">Quarto ${item.room}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 font-bold text-[10px] uppercase">Aguardar Arrumação</span>
+                                </div>
+                                <p class="text-xs font-semibold text-espresso/75 mt-0.5">${roomInfo ? roomInfo.floor : ''}</p>
+                                <div class="mt-2.5 p-2.5 rounded-xl bg-ivory text-xs space-y-1">
+                                    <div><strong>Último Hóspede:</strong> ${item.lastGuest}</div>
+                                    <div><strong>Deixado em:</strong> ${formatDateTime(item.leftAt)}</div>
+                                    <div><strong>Check-out por:</strong> ${item.checkedOutBy}</div>
+                                </div>
+                            </div>
+                            <button onclick="markRoomAsCleaned('${item.id}')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-2xs transition">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                Marcar como Arrumado / Pronto
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const histList = document.getElementById('housekeepingHistoryList');
+            if (cleaned.length === 0) {
+                histList.innerHTML = `<p class="py-3 text-espresso/55">Ainda sem histórico de arrumação registado.</p>`;
+            } else {
+                histList.innerHTML = cleaned.map(c => `
+                    <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <strong class="text-espresso">Quarto ${c.room}</strong> — Hóspede anterior: ${c.lastGuest}
+                        </div>
+                        <div class="text-emerald-700 font-semibold">
+                            ✔ Arrumado em ${formatDateTime(c.cleanedAt)} (Confirmado por: ${c.cleanedConfirmedBy})
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderRoomsMap() {
+            const mini = document.getElementById('dashboardMiniRooms');
+            const floorsBox = document.getElementById('roomsByFloorContainer');
+            const floors = ['Rés-do-chão', '1º Andar', '2º Andar'];
+            const grouped = { 'Rés-do-chão': [], '1º Andar': [], '2º Andar': [] };
+            let miniHTML = '';
+
+            ROOMS_CONFIG.forEach(r => {
+                const occupied = bookings.find(b => b.room === r.id && b.status === 'OCCUPIED');
+                const reserved = bookings.find(b => b.room === r.id && b.status === 'RESERVED');
+                const cleaning = housekeepingQueue.find(h => h.room === r.id && h.status === 'PENDING');
+
+                let state = 'FREE', badgeCls = 'bg-emerald-600 text-white', borderCls = 'border-emerald-300 bg-white', label = 'Livre';
+                if (occupied) {
+                    state = 'OCCUPIED'; badgeCls = 'bg-crimson text-white'; borderCls = 'border-crimson/50 bg-crimson/[0.03]'; label = 'Vendido';
+                } else if (cleaning) {
+                    state = 'CLEANING'; badgeCls = 'bg-sky-600 text-white'; borderCls = 'border-sky-300 bg-sky-50/40'; label = 'Arrumar';
+                } else if (reserved) {
+                    state = 'RESERVED'; badgeCls = 'bg-amber-500 text-white'; borderCls = 'border-amber-400 bg-amber-50/40'; label = 'Reservado';
+                }
+
+                miniHTML += `
+                    <div onclick="switchTab('rooms')" class="cursor-pointer p-1.5 rounded-xl border ${borderCls} text-center">
+                        <div class="text-xs font-bold text-espresso">Q-${r.id}</div>
+                        <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold ${badgeCls}">${label}</span>
+                    </div>
+                `;
+
+                const priceTxt = r.isDualBed ? '20.000 Kz (1c) / 40.000 Kz (2c)' : `${formatKz(r.price)}/diária`;
+                grouped[r.floor].push(`
+                    <div class="rounded-2xl border-2 ${borderCls} p-4 shadow-2xs flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-serif font-bold text-base text-espresso">Quarto ${r.id}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${label}</span>
+                            </div>
+                            <p class="text-xs font-bold text-crimson mt-1">${priceTxt}</p>
+                            <p class="text-[11px] text-espresso/65">${r.desc}</p>
+                        </div>
+
+                        <div class="text-xs bg-ivory/80 p-2.5 rounded-xl border border-gold/40 min-h-[52px] flex flex-col justify-center">
+                            ${occupied ? `<div class="font-bold text-crimson">${occupied.guestName}</div><div>Saída: ${formatDateOnly(occupied.checkOut)} (12h)</div>`
+                            : cleaning ? `<div class="font-bold text-sky-800">Aguardar Camareira</div><div>Deixado por: ${cleaning.lastGuest}</div>`
+                            : reserved ? `<div class="font-bold text-amber-900">Reservado: ${reserved.guestName}</div><div>Chegada: ${formatDateTime(reserved.checkIn)}</div>`
+                            : `<div class="text-emerald-800 font-semibold">Disponível para venda imediata.</div>`}
+                        </div>
+
+                        <div class="flex gap-2">
+                            ${state === 'FREE' ? `
+                                <button onclick="openBookingModal('WALKIN', '${r.id}')" class="flex-1 py-2 px-3 rounded-xl crimson-gradient text-white text-xs font-bold">Vender</button>
+                                <button onclick="openBookingModal('RESERVATION', '${r.id}')" class="py-2 px-3 rounded-xl gold-gradient text-espresso text-xs font-bold">Reservar</button>
+                            ` : state === 'OCCUPIED' ? `
+                                <button onclick="markRoomAsLeft('${occupied.id}')" class="flex-1 py-2 px-3 rounded-xl bg-sky-700 text-white text-xs font-bold">Deixar Quarto</button>
+                            ` : state === 'CLEANING' ? `
+                                <button onclick="markRoomAsCleaned('${cleaning.id}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold">Marcar Arrumado</button>
+                            ` : `
+                                <button onclick="convertReservationToCheckIn('${reserved.id}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold">Fazer Check-in</button>
+                            `}
+                        </div>
+                    </div>
+                `);
+            });
+
+            mini.innerHTML = miniHTML;
+            floorsBox.innerHTML = floors.map(f => `
+                <div class="space-y-3">
+                    <h4 class="font-serif font-bold text-sm text-espresso border-b border-gold/50 pb-1.5">${f} (${grouped[f].length} quartos)</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${grouped[f].join('')}</div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== CENTRAL DOS 7 ALERTAS ====================
+        function evaluateMilestones(bk) {
+            if (bk.status !== 'RESERVED') return null;
+            const diffMins = (new Date(bk.checkIn) - new Date()) / 60000;
+            const ack = bk.acknowledgedMilestones || {};
+            const reached = ALERT_MILESTONES.filter(m => diffMins <= m.minutes);
+            const pending = reached.filter(m => !ack[m.id]);
+            const mostUrgentPending = pending.length > 0 ? pending[pending.length - 1] : null;
+            let zone = 'UPCOMING';
+            if (diffMins <= 360) zone = 'URGENT';
+            else if (diffMins <= 1440) zone = 'TOMORROW';
+            return { diffMins, reached, pending, mostUrgentPending, zone };
+        }
+
+        function checkScheduledAlerts() {
+            if (!currentUser || !document.getElementById('alarmPopupModal').classList.contains('hidden')) return;
+            const nowTs = Date.now();
+            for (const bk of bookings) {
+                const ev = evaluateMilestones(bk);
+                if (!ev || !ev.mostUrgentPending) continue;
+                const key = `${bk.id}_${ev.mostUrgentPending.id}`;
+                if (snoozedUntil[key] && nowTs < snoozedUntil[key]) continue;
+
+                activePopupContext = { bkId: bk.id, mId: ev.mostUrgentPending.id };
+                document.getElementById('alarmMilestoneBadge').textContent = `ALERTA: ${ev.mostUrgentPending.label.toUpperCase()}`;
+                document.getElementById('alarmPopupBody').innerHTML = `
+                    <div class="bg-white p-4 rounded-2xl border border-gold text-xs space-y-1.5">
+                        <div class="font-bold text-crimson text-sm">Quarto ${bk.room} — ${bk.guestName}</div>
+                        <div><strong>Check-in:</strong> ${formatDateTime(bk.checkIn)}</div>
+                        <div><strong>Telefone:</strong> ${bk.phone}</div>
+                    </div>
+                `;
+                const modal = document.getElementById('alarmPopupModal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                playReceptionChime();
+                break;
+            }
+        }
+
+        function acknowledgePopupAlert() {
+            if (activePopupContext) {
+                const bk = bookings.find(b => b.id === activePopupContext.bkId);
+                if (bk) {
+                    if (!bk.acknowledgedMilestones) bk.acknowledgedMilestones = {};
+                    const ev = evaluateMilestones(bk);
+                    if (ev) ev.pending.forEach(m => bk.acknowledgedMilestones[m.id] = currentUser.name);
+                    saveAllStorage();
+                }
+            }
+            document.getElementById('alarmPopupModal').classList.add('hidden');
+            document.getElementById('alarmPopupModal').classList.remove('flex');
+            activePopupContext = null;
+        }
+
+        function snoozePopupAlert() {
+            if (activePopupContext) {
+                snoozedUntil[`${activePopupContext.bkId}_${activePopupContext.mId}`] = Date.now() + 10 * 60000;
+            }
+            document.getElementById('alarmPopupModal').classList.add('hidden');
+            document.getElementById('alarmPopupModal').classList.remove('flex');
+            activePopupContext = null;
+        }
+
+        function acknowledgeAllAlerts() {
+            bookings.forEach(bk => {
+                const ev = evaluateMilestones(bk);
+                if (ev && ev.pending.length > 0) {
+                    if (!bk.acknowledgedMilestones) bk.acknowledgedMilestones = {};
+                    ev.pending.forEach(m => bk.acknowledgedMilestones[m.id] = currentUser.name);
+                }
+            });
+            saveAllStorage();
+            showToast('Todos os alertas confirmados!');
+        }
+
+        function renderAlertsView() {
+            const urgent = [], tomorrow = [], upcoming = [];
+            let pendingCount = 0;
+
+            bookings.forEach(bk => {
+                const ev = evaluateMilestones(bk);
+                if (!ev) return;
+                pendingCount += ev.pending.length;
+                if (ev.zone === 'URGENT') urgent.push({ bk, ev });
+                else if (ev.zone === 'TOMORROW') tomorrow.push({ bk, ev });
+                else upcoming.push({ bk, ev });
+            });
+
+            const badge = document.getElementById('navAlertBadge');
+            const banner = document.getElementById('dashboardUrgentBanner');
+            if (pendingCount > 0) {
+                badge.textContent = pendingCount;
+                badge.classList.remove('hidden');
+                banner.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+                banner.classList.add('hidden');
+            }
+
+            document.getElementById('countUrgent').textContent = urgent.length;
+            document.getElementById('countTomorrow').textContent = tomorrow.length;
+            document.getElementById('countUpcoming').textContent = upcoming.length;
+
+            const renderCol = arr => arr.length === 0
+                ? `<div class="text-center py-6 text-xs text-espresso/50">Nenhuma reserva nesta janela.</div>`
+                : arr.map(({ bk, ev }) => `
+                    <div class="p-3.5 rounded-xl border border-gold bg-ivory-light/50 text-xs space-y-2">
+                        <div class="flex justify-between font-bold">
+                            <span class="text-crimson">Quarto ${bk.room}</span>
+                            <span>${ev.pending.length} pendente(s)</span>
+                        </div>
+                        <div class="font-bold text-espresso">${bk.guestName} (${bk.phone})</div>
+                        <div>Check-in: <strong>${formatDateTime(bk.checkIn)}</strong></div>
+                        <div class="flex flex-wrap gap-1">
+                            ${ALERT_MILESTONES.map(m => {
+                                const acked = bk.acknowledgedMilestones && bk.acknowledgedMilestones[m.id];
+                                return `<span class="px-1.5 py-0.5 rounded text-[10px] border ${acked ? 'bg-emerald-100 text-emerald-800 border-emerald-300 font-bold' : 'bg-white border-gold/50'}">${m.id}</span>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                `).join('');
+
+            document.getElementById('listUrgentAlerts').innerHTML = renderCol(urgent);
+            document.getElementById('listTomorrowAlerts').innerHTML = renderCol(tomorrow);
+            document.getElementById('listUpcomingAlerts').innerHTML = renderCol(upcoming);
+        }
+
+        // ==================== ESCALA 24H + 2 DIAS DE FOLGA (24x48) ====================
+        function autoGenerate24x48Schedule() {
+            const monthVal = document.getElementById('scheduleMonthPicker').value;
+            if (!monthVal || usersData.receptionists.length === 0) return;
+            const [y, m] = monthVal.split('-').map(Number);
+            const daysInMonth = new Date(y, m, 0).getDate();
+            const recs = usersData.receptionists;
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateKey = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                const assignedRec = recs[(d - 1) % recs.length];
+                scheduleMap[dateKey] = assignedRec.id;
+            }
+            saveAllStorage();
+            showToast('Escala 24x48 gerada com sucesso!');
+        }
+
+        function renderScheduleCalendar() {
+            const monthVal = document.getElementById('scheduleMonthPicker').value;
+            if (!monthVal) return;
+            const [y, m] = monthVal.split('-').map(Number);
+            const daysInMonth = new Date(y, m, 0).getDate();
+            const grid = document.getElementById('scheduleCalendarGrid');
+
+            let html = '';
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateKey = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                const onDutyId = scheduleMap[dateKey];
+                const onDutyRec = usersData.receptionists.find(r => r.id === onDutyId);
+                const offRecs = usersData.receptionists.filter(r => r.id !== onDutyId);
+
+                html += `
+                    <div class="p-3 rounded-xl border border-gold/60 bg-white text-xs space-y-1.5">
+                        <div class="flex items-center justify-between font-bold text-espresso border-b border-gold/30 pb-1">
+                            <span>Dia ${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}</span>
+                            <span class="text-[10px] text-gold-deep">24h (08h-08h)</span>
+                        </div>
+                        <div class="p-1.5 rounded-lg bg-crimson/10 border border-crimson/30">
+                            <span class="text-[10px] font-bold uppercase text-crimson block">Serviço 24h:</span>
+                            <strong class="text-espresso">${onDutyRec ? onDutyRec.name : 'Não definido'}</strong>
+                        </div>
+                        <div class="text-[10px] text-espresso/65">
+                            <strong>Folga:</strong> ${offRecs.map(r => r.name.split(' ')[0]).join(', ') || '-'}
+                        </div>
+                    </div>
+                `;
+            }
+            grid.innerHTML = html;
+        }
+
+        // ==================== 6. ESTATÍSTICAS & METAS MENSAIS (ADMIN) ====================
+        function evaluateMonthlyGoalsStatus() {
+            const now = new Date();
+            const curMonth = now.getMonth();
+            const curYear = now.getFullYear();
+
+            const isCurrentMonth = iso => {
+                const d = new Date(iso);
+                return d.getMonth() === curMonth && d.getFullYear() === curYear;
+            };
+
+            let collectiveActual = 0;
+            const individuals = usersData.receptionists.map(rec => {
+                // Soma turnos fechados + vendas pagas ainda abertas no mês corrente
+                const closedSum = closedShiftLogs
+                    .filter(s => s.receptionistId === rec.id && isCurrentMonth(s.closedAt))
+                    .reduce((acc, s) => acc + s.totalRevenue, 0);
+
+                const openSum = bookings
+                    .filter(b => b.receptionistId === rec.id && !b.shiftClosed && b.paymentStatus === 'Pago' && isCurrentMonth(b.createdAt))
+                    .reduce((acc, b) => acc + b.totalPrice, 0);
+
+                const actual = closedSum + openSum;
+                collectiveActual += actual;
+                const target = Number(monthlyGoals.individual[rec.id] || 500000);
+                const percent = target > 0 ? Math.min(100, Math.round((actual / target) * 100)) : 0;
+
+                return {
+                    id: rec.id,
+                    name: rec.name,
+                    actual,
+                    target,
+                    percent,
+                    achieved: target > 0 && actual >= target
+                };
+            });
+
+            const colTarget = Number(monthlyGoals.collective || 1500000);
+            const colPercent = colTarget > 0 ? Math.min(100, Math.round((collectiveActual / colTarget) * 100)) : 0;
+            const colAchieved = colTarget > 0 && collectiveActual >= colTarget;
+            const anyAchieved = colAchieved || individuals.some(i => i.achieved);
+
+            return {
+                collective: { actual: collectiveActual, target: colTarget, percent: colPercent, achieved: colAchieved },
+                individuals,
+                anyAchieved
+            };
+        }
+
+        function saveMonthlyGoals(e) {
+            e.preventDefault();
+            monthlyGoals.collective = Number(document.getElementById('collectiveGoalInput').value) || 0;
+            usersData.receptionists.forEach(rec => {
+                const inp = document.getElementById(`goal_input_${rec.id}`);
+                if (inp) monthlyGoals.individual[rec.id] = Number(inp.value) || 0;
+            });
+            saveAllStorage();
+            showToast('Metas mensais (Individual e Coletiva) atualizadas!');
+        }
+
+        function renderAdminStats() {
+            // Preencher inputs de metas
+            document.getElementById('collectiveGoalInput').value = monthlyGoals.collective || 1500000;
+            document.getElementById('individualGoalsInputsWrapper').innerHTML = usersData.receptionists.map(rec => `
+                <div>
+                    <label class="block text-xs font-bold text-espresso mb-1">Meta ${rec.name.split(' ')[0]} (Kz)</label>
+                    <input type="number" id="goal_input_${rec.id}" min="0" step="10000" value="${monthlyGoals.individual[rec.id] || 500000}" class="w-full px-3 py-2 rounded-xl border border-gold bg-white text-sm font-bold text-espresso">
+                </div>
+            `).join('');
+
+            // Cartões de Verificação de Alcance das Metas
+            const gStatus = evaluateMonthlyGoalsStatus();
+            document.getElementById('goalsAchievementCards').innerHTML = `
+                <div class="p-4 rounded-2xl border-2 ${gStatus.collective.achieved ? 'border-emerald-500 bg-emerald-50/60' : 'border-crimson/40 bg-ivory'} space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase text-espresso/70">Meta Coletiva Mensal</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${gStatus.collective.achieved ? 'bg-emerald-600 text-white' : 'bg-crimson text-white'}">
+                            ${gStatus.collective.achieved ? 'ALCANÇADO' : 'NÃO ALCANÇADO'}
+                        </span>
+                    </div>
+                    <div class="text-lg font-extrabold text-espresso">${formatKz(gStatus.collective.actual)}</div>
+                    <div class="text-[11px] text-espresso/75">Objectivo: ${formatKz(gStatus.collective.target)} (${gStatus.collective.percent}%)</div>
+                </div>
+                ${gStatus.individuals.map(ind => `
+                    <div class="p-4 rounded-2xl border-2 ${ind.achieved ? 'border-emerald-500 bg-emerald-50/60' : 'border-gold bg-white'} space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-extrabold uppercase text-espresso/70">${ind.name}</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${ind.achieved ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}">
+                                ${ind.achieved ? 'ALCANÇADO' : 'NÃO ALCANÇADO'}
+                            </span>
+                        </div>
+                        <div class="text-lg font-extrabold text-crimson">${formatKz(ind.actual)}</div>
+                        <div class="text-[11px] text-espresso/75">Meta: ${formatKz(ind.target)} (${ind.percent}%)</div>
+                    </div>
+                `).join('')}
+            `;
+
+            // Filtro por período (Semanal / Mensal / Anual)
+            const period = document.getElementById('statsPeriodSelect').value;
+            const now = new Date();
+            const isInPeriod = isoStr => {
+                const d = new Date(isoStr);
+                if (period === 'WEEK') return (now - d) <= 7 * 86400000;
+                if (period === 'MONTH') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+                return d.getFullYear() === now.getFullYear();
+            };
+
+            let grandTotal = 0;
+            const tbody = document.getElementById('adminStatsTableBody');
+            tbody.innerHTML = usersData.receptionists.map(rec => {
+                const shifts = closedShiftLogs.filter(s => s.receptionistId === rec.id && isInPeriod(s.closedAt));
+                const openBks = bookings.filter(b => b.receptionistId === rec.id && !b.shiftClosed && b.paymentStatus === 'Pago' && isInPeriod(b.createdAt));
+
+                const tpa = shifts.reduce((s, x) => s + x.tpa, 0) + openBks.filter(b => b.paymentMethod === 'TPA').reduce((s, x) => s + x.totalPrice, 0);
+                const cash = shifts.reduce((s, x) => s + x.cash, 0) + openBks.filter(b => b.paymentMethod === 'Cash').reduce((s, x) => s + x.totalPrice, 0);
+                const transfer = shifts.reduce((s, x) => s + x.transfer, 0) + openBks.filter(b => b.paymentMethod === 'Transferência').reduce((s, x) => s + x.totalPrice, 0);
+                const roomsSold = shifts.reduce((s, x) => s + x.roomsSold, 0) + openBks.length;
+                const total = tpa + cash + transfer;
+                grandTotal += total;
+
+                return `
+                    <tr class="hover:bg-ivory/50">
+                        <td class="py-3 px-4 font-bold text-espresso">${rec.name}</td>
+                        <td class="py-3 px-4">${shifts.length}</td>
+                        <td class="py-3 px-4 font-bold">${roomsSold}</td>
+                        <td class="py-3 px-4">${formatKz(tpa)}</td>
+                        <td class="py-3 px-4">${formatKz(cash)}</td>
+                        <td class="py-3 px-4">${formatKz(transfer)}</td>
+                        <td class="py-3 px-4 font-extrabold text-crimson">${formatKz(total)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('statsGrandTotalBadge').textContent = `Total Consolidado: ${formatKz(grandTotal)}`;
+        }
+
+        // ==================== GESTÃO DE EQUIPA & ADMIN ====================
+        function renderAdminManagement() {
+            document.getElementById('adminNameInput').value = usersData.admin.name;
+            document.getElementById('adminReceptionistsList').innerHTML = usersData.receptionists.map(rec => `
+                <div class="p-4 rounded-2xl border border-gold bg-ivory-light space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase text-gold-deep">Recepcionista</span>
+                        <button onclick="removeReceptionist('${rec.id}')" class="text-crimson hover:underline text-xs font-bold">Remover</button>
+                    </div>
+                    <input type="text" id="edit_rec_name_${rec.id}" value="${rec.name}" class="w-full px-3 py-2 rounded-xl border border-gold bg-white text-xs font-bold">
+                    <input type="password" id="edit_rec_pin_${rec.id}" placeholder="Nova senha (opcional)" class="w-full px-3 py-2 rounded-xl border border-gold bg-white text-xs">
+                    <button onclick="saveReceptionistEdit('${rec.id}')" class="w-full py-2 rounded-xl gold-gradient text-espresso font-bold text-xs">
+                        Guardar Alterações
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function updateAdminProfile(e) {
+            e.preventDefault();
+            usersData.admin.name = document.getElementById('adminNameInput').value.trim();
+            usersData.admin.pin = document.getElementById('adminPinInput').value.trim();
+            document.getElementById('adminPinInput').value = '';
+            currentUser.name = usersData.admin.name;
+            document.getElementById('loggedUserNameDisplay').textContent = currentUser.name;
+            saveAllStorage();
+            showToast('Perfil e senha do Administrador atualizados!');
+        }
+
+        function addNewReceptionist(e) {
+            e.preventDefault();
+            const name = document.getElementById('newRecNameInput').value.trim();
+            const pin = document.getElementById('newRecPinInput').value.trim();
+            const id = 'rec_' + Date.now();
+            usersData.receptionists.push({ id, name, pin, role: 'RECEPTIONIST' });
+            monthlyGoals.individual[id] = 500000;
+            document.getElementById('newRecNameInput').value = '';
+            document.getElementById('newRecPinInput').value = '';
+            saveAllStorage();
+            showToast(`Recepcionista ${name} adicionado(a) com sucesso!`);
+        }
+
+        function saveReceptionistEdit(recId) {
+            const rec = usersData.receptionists.find(r => r.id === recId);
+            if (!rec) return;
+            const newName = document.getElementById(`edit_rec_name_${recId}`).value.trim();
+            const newPin = document.getElementById(`edit_rec_pin_${recId}`).value.trim();
+            if (newName) rec.name = newName;
+            if (newPin) rec.pin = newPin;
+            saveAllStorage();
+            showToast(`Dados de ${rec.name} atualizados!`);
+        }
+
+        function removeReceptionist(recId) {
+            if (usersData.receptionists.length <= 1) {
+                showToast('Deve existir pelo menos 1 recepcionista cadastrado.');
+                return;
+            }
+            usersData.receptionists = usersData.receptionists.filter(r => r.id !== recId);
+            saveAllStorage();
+            showToast('Recepcionista removido da equipa.');
+        }
+
+        function openResetAllDataModal() {
+            document.getElementById('resetConfirmWordInput').value = '';
+            const modal = document.getElementById('resetDataModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetAllDataModal() {
+            const modal = document.getElementById('resetDataModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeResetAllData() {
+            const word = document.getElementById('resetConfirmWordInput').value.trim().toUpperCase();
+            if (word !== 'ZERAR') {
+                showToast('Escreva ZERAR exatamente para confirmar.');
+                return;
+            }
+            bookings = [];
+            housekeepingQueue = [];
+            closedShiftLogs = [];
+            saveAllStorage();
+            closeResetAllDataModal();
+            showToast('Todos os dados de vendas e reservas foram zerados!');
+        }
+
+        // ==================== COMPROVATIVO & WHATSAPP ====================
+        function openReceiptModal(bkId) {
+            const bk = bookings.find(b => b.id === bkId);
+            if (!bk) return;
+            const roomLabel = bk.room === '002' && bk.room002Variant ? `Quarto 002 (${bk.room002Variant})` : `Quarto ${bk.room}`;
+
+            document.getElementById('printTargetArea').innerHTML = `
+                <div class="border-2 border-gold rounded-2xl p-5 space-y-3">
+                    <div class="border-b border-gold/50 pb-2.5">
+                        <h4 class="font-serif font-bold text-base text-crimson">${HOTEL.name}</h4>
+                        <p class="text-[11px] text-espresso/75">NIF: ${HOTEL.nif} • Tel/WA: ${HOTEL.phone} • ${HOTEL.email}</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 text-xs">
+                        <div><span class="text-espresso/60 block">Hóspede:</span><strong>${bk.guestName}</strong></div>
+                        <div><span class="text-espresso/60 block">Telefone:</span><strong>${bk.phone}</strong></div>
+                        <div><span class="text-espresso/60 block">Acomodação:</span><strong class="text-crimson">${roomLabel}</strong></div>
+                        <div><span class="text-espresso/60 block">Regime:</span><strong>Apenas Diárias (S/ Peq. Almoço)</strong></div>
+                        <div><span class="text-espresso/60 block">Check-in:</span><strong>${formatDateTime(bk.checkIn)}</strong></div>
+                        <div><span class="text-espresso/60 block">Check-out:</span><strong>${formatDateOnly(bk.checkOut)} (Até 12:00)</strong></div>
+                        <div><span class="text-espresso/60 block">Total (${bk.nights} diária):</span><strong class="text-crimson text-sm">${formatKz(bk.totalPrice)}</strong></div>
+                        <div><span class="text-espresso/60 block">Pagamento:</span><strong>${bk.paymentStatus} ${bk.paymentMethod ? `(${bk.paymentMethod})` : ''}</strong></div>
+                    </div>
+                    <div class="border-t border-gold/40 pt-2 text-[11px] text-espresso/70 flex justify-between">
+                        <span>Atendimento: ${bk.receptionistName}</span>
+                        <span>Catálogo: ${HOTEL.whatsappCatalog}</span>
+                    </div>
+                </div>
+            `;
+
+            currentReceiptText = `*${HOTEL.name}*\nNIF: ${HOTEL.nif} | Tel: ${HOTEL.phone}\nHóspede: *${bk.guestName}*\nQuarto: *${roomLabel}*\nCheck-in: ${formatDateTime(bk.checkIn)}\nCheck-out: ${formatDateOnly(bk.checkOut)} (12:00)\nRegime: Apenas Diárias (Pequeno-Almoço NÃO incluído)\nTotal: *${formatKz(bk.totalPrice)}* (${bk.paymentStatus})\nCatálogo WhatsApp: ${HOTEL.whatsappCatalog}`;
+
+            const cleanPhone = bk.phone.replace(/\D/g, '');
+            document.getElementById('receiptSendWhatsAppBtn').onclick = () => {
+                window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(currentReceiptText)}`, '_blank');
+            };
+
+            const modal = document.getElementById('receiptModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeReceiptModal() {
+            const modal = document.getElementById('receiptModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyReceiptText() {
+            const temp = document.createElement('textarea');
+            temp.value = currentReceiptText;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Comprovativo copiado!');
+        }
+
+        // ==================== UTILITÁRIOS ====================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active', 'crimson-gradient', 'text-white', 'shadow-sm');
+                btn.classList.add('text-espresso', 'hover:bg-gold-light/50');
+            });
+
+            const activeBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active', 'crimson-gradient', 'text-white', 'shadow-sm');
+                activeBtn.classList.remove('text-espresso', 'hover:bg-gold-light/50');
+            }
+
+            const titles = {
+                dashboard: ['Painel Principal', 'Turno Único 24h (08:00 às 08:00) • Check-in 14:00 | Check-out 12:00'],
+                sales: ['Vendas, Reservas & Caixa', 'Pesquisa por telefone ou hóspede, quartos pagos, por pagar e deixados'],
+                housekeeping: ['Zona de Consulta para Camareiras', 'Quartos deixados que aguardam limpeza e arrumação'],
+                rooms: ['Mapa dos 17 Quartos', 'Rés-do-chão (001–003), 1º Andar (101–108) e 2º Andar (201–206)'],
+                alerts: ['Central dos 7 Alertas', 'Monitoramento automático: 48h, 24h, 12h, 6h, 3h, 2h e 1h30 antes'],
+                schedule: ['Escala 24h & Folgas (24x48)', 'Trabalho de 24h (08h às 08h) seguido de 2 dias de folga'],
+                stats: ['Estatísticas & Metas Mensais (Admin)', 'Relatórios Semanal, Mensal e Anual e verificação de metas Individual e Coletiva'],
+                admin: ['Administração & Equipa', 'Gestão de recepcionistas, senhas e manutenção do sistema']
+            };
+            document.getElementById('pageTitle').textContent = titles[tabName][0];
+            document.getElementById('pageSubtitle').textContent = titles[tabName][1];
+
+            if (window.innerWidth < 768) document.getElementById('mainNav').classList.add('hidden');
+        }
+
+        function toggleMobileNav() {
+            const nav = document.getElementById('mainNav');
+            nav.classList.toggle('hidden');
+            nav.classList.add('flex');
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('liveClock').textContent = now.toLocaleTimeString('pt-PT');
+            document.getElementById('liveDate').textContent = now.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+
+        function playReceptionChime() {
+            if (!soundEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.15);
+                    gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.15);
+                    gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + idx * 0.15 + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.15 + 0.85);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + idx * 0.15);
+                    osc.stop(ctx.currentTime + idx * 0.15 + 0.9);
+                });
+            } catch (e) {}
+        }
+
+        function testAlertSound() {
+            playReceptionChime();
+            showToast('Campainha de alerta testada!');
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundStatusBtn').textContent = soundEnabled ? 'Som: Ativo' : 'Som: Mudo';
+        }
+
+        function formatKz(v) { return Number(v || 0).toLocaleString('pt-PT') + ' Kz'; }
+        function formatDateTime(iso) {
+            if (!iso) return '-';
+            const d = new Date(iso);
+            return d.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' às ' + d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+        }
+        function formatTimeOnly(iso) {
+            const d = new Date(iso);
+            return d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+        }
+        function formatDateOnly(dateStr) {
+            if (!dateStr) return '-';
+            const [y, m, d] = dateStr.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function showToast(msg) {
+            const c = document.getElementById('toastContainer');
+            const t = document.createElement('div');
+            t.className = 'bg-espresso text-ivory-light border-l-4 border-gold px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2';
+            t.innerHTML = `<span class="w-2 h-2 rounded-full bg-gold"></span><span>${msg}</span>`;
+            c.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3500);
+        }
+    </script>
+</body>
+</html>
