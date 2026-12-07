@@ -3,58 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RESIDENCIAL CANTINHO (CR) — Sistema de Recepção & Alertas</title>
+    <title>RESIDENCIAL CANTINHO (CR) — Sistema de Recepção & Gestão</title>
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#9B0000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Cantinho CR">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Manifesto PWA para instalar/baixar o site como App -->
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#9B0000">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Cantinho CR">
-<button id="btnInstalarApp" onclick="instalarAppCantinho()" style="display: none;">
-  Baixar / Instalar App
-</button>
-<script>
-  // Regista o Service Worker para execução rápida e suporte offline
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch((err) => {
-        console.error('Erro ao registar Service Worker:', err);
-      });
-    });
-  }
-
-  // Captura o evento de instalação para exibir um botão "Baixar / Instalar App"
-  let deferredInstallPrompt = null;
-
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    const btnInstall = document.getElementById('btnInstalarApp');
-    if (btnInstall) btnInstall.style.display = 'inline-flex';
-  });
-
-  async function instalarAppCantinho() {
-    if (!deferredInstallPrompt) {
-      alert('No Chrome/Edge, você também pode clicar nos 3 pontos (⋮) > "Instalar Residencial Cantinho" ou "Transmitir, salvar e compartilhar" > "Instalar página como app".');
-      return;
-    }
-    deferredInstallPrompt.prompt();
-    const { outcome } = await deferredInstallPrompt.userChoice;
-    if (outcome === 'accepted') {
-      const btnInstall = document.getElementById('btnInstalarApp');
-      if (btnInstall) btnInstall.style.display = 'none';
-    }
-    deferredInstallPrompt = null;
-  }
-</script>
 
     <script>
-        const DEFAULT_SUPABASE_URL = "https://SEU-PROJETO.supabase.co";
-        const DEFAULT_SUPABASE_ANON_KEY = "SUA-CHAVE-ANON-PUBLICA";
         tailwind.config = {
             theme: {
                 extend: {
@@ -80,58 +41,41 @@
     </script>
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
+        * { box-sizing: border-box; }
         body {
             background-color: #FDFBF5;
             color: #231712;
             font-family: 'Inter', sans-serif;
         }
-
         .gold-gradient {
             background: linear-gradient(135deg, #B8861E 0%, #F7E7A9 28%, #D4A838 52%, #FFF3C4 76%, #9E7416 100%);
         }
-
         .crimson-gradient {
             background: linear-gradient(135deg, #6E0000 0%, #9B0000 50%, #B81414 100%);
         }
-
         .cr-emblem-ring {
             background: conic-gradient(from 35deg, #8A610C, #F9ECBA, #C69528, #FFF7D6, #9E7416, #F5E197, #8A610C);
             box-shadow: 0 8px 20px -4px rgba(155, 0, 0, 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.85);
         }
-
         .cr-emblem-inner {
             background: radial-gradient(circle at 35% 28%, #FFFDF7 0%, #F8E8AD 55%, #DFB546 100%);
             box-shadow: inset 0 2px 6px rgba(138, 97, 12, 0.45);
         }
-
         .cr-monogram {
             font-family: 'Cinzel', serif;
             color: #9B0000;
             text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 4px rgba(110, 0, 0, 0.25);
         }
-
         @keyframes pulseUrgent {
             0%, 100% { box-shadow: 0 0 0 0 rgba(155, 0, 0, 0.45); }
             50% { box-shadow: 0 0 0 10px rgba(155, 0, 0, 0); }
         }
-
-        .alert-urgent-pulse {
-            animation: pulseUrgent 1.8s infinite;
-        }
-
+        .alert-urgent-pulse { animation: pulseUrgent 1.8s infinite; }
         @keyframes toastSlide {
             from { opacity: 0; transform: translateY(14px); }
             to { opacity: 1; transform: translateY(0); }
         }
-
-        .toast-anim {
-            animation: toastSlide 0.25s ease-out forwards;
-        }
-
+        .toast-anim { animation: toastSlide 0.25s ease-out forwards; }
         @media print {
             .no-print { display: none !important; }
             body { background: #ffffff !important; }
@@ -140,10 +84,10 @@
 </head>
 <body class="min-h-screen bg-ivory text-espresso antialiased selection:bg-crimson selection:text-white">
 
-    <!-- ==================== TELA DE LOGIN OBRIGATÓRIA (SEM CREDENCIAIS EXPOSTAS) ==================== -->
+    <!-- ==================== TELA DE LOGIN OBRIGATÓRIA (SEM CREDENCIAIS VISÍVEIS) ==================== -->
     <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ivory overflow-y-auto">
         <div class="w-full max-w-md bg-ivory-light border-2 border-gold rounded-3xl shadow-2xl overflow-hidden my-auto">
-            <!-- Cabeçalho com Brasão CR -->
+            <!-- Brasão CR e Cabeçalho -->
             <div class="crimson-gradient px-6 py-6 text-center text-white relative">
                 <div class="mx-auto w-24 h-28 rounded-full cr-emblem-ring p-1.5 mb-3">
                     <div class="w-full h-full rounded-full cr-emblem-inner flex flex-col items-center justify-center border border-gold-deep/40">
@@ -159,15 +103,28 @@
                 </p>
             </div>
 
+            <!-- Estado da Conexão Supabase no Login -->
+            <div class="px-6 pt-4">
+                <div class="p-2.5 rounded-2xl bg-ivory border border-gold/60 flex items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="loginDbDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                        <span id="loginDbLabel" class="font-bold text-espresso/85 truncate">Modo Local (Supabase não ligado)</span>
+                    </div>
+                    <button type="button" onclick="openSupabaseConfigModal()"
+                        class="px-2.5 py-1 rounded-xl gold-gradient text-espresso font-extrabold text-[11px] shrink-0 cursor-pointer hover:opacity-95">
+                        Ligar Base de Dados
+                    </button>
+                </div>
+            </div>
+
             <!-- Formulário de Acesso -->
-            <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="p-6 space-y-4">
+            <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="p-6 pt-4 space-y-4">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-espresso/80 mb-1.5">
                         Selecionar Perfil / Utilizador
                     </label>
                     <select id="loginUserSelect" onchange="onLoginUserChange()" required
                         class="w-full px-3.5 py-2.5 rounded-xl border border-gold bg-white text-sm font-bold text-espresso focus:outline-none focus:ring-2 focus:ring-crimson">
-                        <!-- Preenchido dinamicamente -->
                     </select>
                 </div>
 
@@ -187,20 +144,20 @@
                         <input type="password" id="loginPinInput" required placeholder="Digite a sua senha"
                             class="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-gold bg-white text-sm font-semibold text-espresso focus:outline-none focus:ring-2 focus:ring-crimson">
                         <button type="button" onclick="togglePasswordVisibility('loginPinInput', 'loginEyeIcon')"
-                            class="absolute right-3 top-1/2 -translate-y-1/2 text-espresso/60 hover:text-crimson p-1">
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-espresso/60 hover:text-crimson p-1 cursor-pointer">
                             <i id="loginEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
                         </button>
                     </div>
                 </div>
 
                 <div class="p-3 rounded-xl bg-ivory border border-gold/50 text-xs flex items-center justify-between">
-                    <span class="text-espresso/75 font-medium">Regime Operacional:</span>
+                    <span class="text-espresso/75 font-medium">Escala Operacional:</span>
                     <span class="font-bold text-crimson">24h (08:00 às 08:00) + 2 Dias Folga</span>
                 </div>
 
                 <div id="loginErrorMsg" class="hidden p-3 rounded-xl bg-red-100 border border-crimson text-crimson text-xs font-bold"></div>
 
-                <button type="submit"
+                <button type="submit" id="loginSubmitBtn"
                     class="w-full py-3 rounded-xl crimson-gradient hover:opacity-95 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
                     <i data-lucide="log-in" class="w-4 h-4 text-gold-light"></i>
                     Entrar no Sistema
@@ -260,12 +217,12 @@
 
                 <!-- Botões de Ação Rápida -->
                 <div class="px-3 pt-3 grid grid-cols-2 gap-2">
-                    <button type="button" onclick="openBookingModal('WALKIN')"
+                    <button type="button" onclick="openBookingModal('venda')"
                         class="py-2.5 px-2.5 rounded-xl crimson-gradient text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs hover:opacity-95 cursor-pointer">
                         <i data-lucide="key-round" class="w-3.5 h-3.5 text-gold-light"></i>
                         Vender Quarto
                     </button>
-                    <button type="button" onclick="openBookingModal('RESERVATION')"
+                    <button type="button" onclick="openBookingModal('reserva')"
                         class="py-2.5 px-2.5 rounded-xl gold-gradient text-espresso text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs hover:opacity-95 cursor-pointer">
                         <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-crimson"></i>
                         Reservar
@@ -330,7 +287,7 @@
                         class="hidden nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer">
                         <span class="flex items-center gap-2.5">
                             <i data-lucide="shield-check" class="w-4 h-4"></i>
-                            Administração & Equipa
+                            Administração & Base Dados
                         </span>
                     </button>
                 </nav>
@@ -353,32 +310,56 @@
                     </button>
                 </div>
 
-                <button type="button" onclick="openCloseShiftModal()"
-                    class="w-full py-2.5 px-3 rounded-xl border-2 border-crimson text-crimson hover:bg-crimson hover:text-white font-extrabold flex items-center justify-center gap-2 transition cursor-pointer">
-                    <i data-lucide="power" class="w-4 h-4"></i>
-                    Fechar Turno & Sair
-                </button>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="logoutKeepShiftOpen()"
+                        title="Sair temporariamente sem fechar o turno (mantém o caixa acumulado)"
+                        class="py-2.5 px-2.5 rounded-xl border-2 border-gold bg-white hover:bg-ivory-dark text-espresso font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5 text-gold-deep"></i>
+                        Sair
+                    </button>
+
+                    <button type="button" id="sidebarCloseShiftBtn" onclick="openCloseShiftModal()"
+                        title="Encerrar turno de 24h definitivamente e enviar valores para estatísticas"
+                        class="py-2.5 px-2.5 rounded-xl border-2 border-crimson bg-crimson text-white hover:bg-crimson-dark font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-gold-light"></i>
+                        Fechar Turno
+                    </button>
+                </div>
             </div>
         </aside>
 
         <!-- CONTEÚDO PRINCIPAL -->
         <main class="flex-1 flex flex-col min-w-0">
 
-            <!-- BARRA SUPERIOR DE RESUMO -->
+            <!-- BARRA SUPERIOR DE PESQUISA, ESTADO SUPABASE E RESUMO -->
             <header class="no-print bg-ivory-light border-b border-gold/60 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3 flex-1 min-w-[220px]">
+                <div class="flex items-center gap-2.5 flex-1 min-w-[240px]">
                     <div class="relative flex-1 max-w-md">
                         <i data-lucide="search" class="w-4 h-4 text-espresso/50 absolute left-3 top-1/2 -translate-y-1/2"></i>
                         <input type="text" id="globalSearchInput" oninput="renderAllViews()"
                             placeholder="Buscar hóspede por nome, telefone ou quarto (ex: 940..., 101)..."
                             class="w-full pl-9 pr-3 py-2 rounded-xl border border-gold bg-white text-xs font-medium text-espresso focus:outline-none focus:ring-2 focus:ring-crimson">
                     </div>
+
+                    <!-- Indicador de Conexão Supabase -->
+                    <button type="button" onclick="openSupabaseConfigModal()" title="Configurar ou verificar ligação ao Supabase"
+                        class="px-2.5 py-2 rounded-xl border border-gold/70 bg-ivory hover:bg-ivory-dark flex items-center gap-1.5 text-[11px] font-bold shrink-0 cursor-pointer">
+                        <span id="headerDbDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span id="headerDbText">Modo Local</span>
+                    </button>
+
+                    <!-- Botão Instalar App (PWA) -->
+                    <button type="button" id="btnInstalarApp" onclick="instalarAppCantinho()"
+                        class="hidden px-2.5 py-2 rounded-xl gold-gradient text-espresso items-center gap-1.5 text-[11px] font-extrabold shrink-0 cursor-pointer">
+                        <i data-lucide="download" class="w-3.5 h-3.5 text-crimson"></i>
+                        Instalar App
+                    </button>
                 </div>
 
-                <!-- Indicadores Rápidos do Turno Atual -->
+                <!-- Indicadores Rápidos do Turno Atual + Botões Sair & Fechar Turno -->
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                     <div class="px-3 py-1.5 rounded-xl bg-ivory border border-gold/60">
-                        <span class="text-espresso/65 font-semibold">Faturação Turno:</span>
+                        <span class="text-espresso/65 font-semibold">Turno em Aberto:</span>
                         <strong id="headerShiftTotal" class="text-crimson font-extrabold ml-1">0 Kz</strong>
                     </div>
                     <div class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold">
@@ -390,6 +371,16 @@
                     <div class="px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 font-bold">
                         Deixados: <span id="headerLeftCount">0</span>
                     </div>
+                    <button type="button" onclick="logoutKeepShiftOpen()"
+                        class="px-3 py-1.5 rounded-xl border border-gold bg-white hover:bg-ivory-dark text-espresso font-bold flex items-center gap-1 cursor-pointer">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5 text-gold-deep"></i>
+                        Sair
+                    </button>
+                    <button type="button" id="headerCloseShiftBtn" onclick="openCloseShiftModal()"
+                        class="px-3 py-1.5 rounded-xl crimson-gradient text-white font-bold flex items-center gap-1 cursor-pointer">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-gold-light"></i>
+                        Fechar Turno
+                    </button>
                 </div>
             </header>
 
@@ -401,7 +392,7 @@
                     <!-- Banner de Alerta Crítico / Próximo -->
                     <div id="alertBannerBox" class="p-4 rounded-2xl border-2 border-gold bg-ivory-light flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div class="flex items-start gap-3">
-                            <div id="alertBannerIconWrap" class="w-11 h-11 rounded-2xl gold-gradient flex items-center justify-center text-crimson shrink-0">
+                            <div class="w-11 h-11 rounded-2xl gold-gradient flex items-center justify-center text-crimson shrink-0">
                                 <i data-lucide="bell-ring" class="w-5 h-5"></i>
                             </div>
                             <div>
@@ -450,16 +441,14 @@
 
                     <!-- Lista de Alertas Progressivos Ativos -->
                     <div class="bg-white rounded-2xl border border-gold/60 p-5 space-y-3">
-                        <div class="flex items-center justify-between">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
                             <h2 class="font-bold text-base text-espresso flex items-center gap-2">
                                 <i data-lucide="alarm-clock" class="w-5 h-5 text-crimson"></i>
                                 Reservas com Marcos de Alerta (48h, 24h, 12h, 6h, 3h, 2h, 1h30)
                             </h2>
-                            <span class="text-xs font-semibold text-espresso/65">Check-in padrão: 14:00 • Check-out: 12:00</span>
+                            <span class="text-xs font-semibold text-espresso/65">Check-in: 14:00 • Check-out: 12:00</span>
                         </div>
-                        <div id="activeAlertsContainer" class="space-y-2.5">
-                            <!-- Preenchido via JS -->
-                        </div>
+                        <div id="activeAlertsContainer" class="space-y-2.5"></div>
                     </div>
                 </section>
 
@@ -468,19 +457,17 @@
                     <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-gold/60">
                         <div>
                             <h2 class="font-bold text-base text-espresso">Mapa Operacional dos 17 Quartos (Apenas Diárias • Pequeno-Almoço Não Incluído)</h2>
-                            <p class="text-xs text-espresso/70">Quartos vendidos ou reservados ficam protegidos contra duplicidade com aviso explicativo.</p>
+                            <p class="text-xs text-espresso/70">Quartos vendidos ou reservados ficam bloqueados contra duplicidade com aviso explicativo.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
                             <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900">Livre</span>
                             <span class="px-2.5 py-1 rounded-lg bg-red-100 text-crimson">Vendido / Ocupado</span>
                             <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900">Reservado</span>
-                            <span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-900">Deixado / Limpeza</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-900">Deixado / Arrumar</span>
                         </div>
                     </div>
 
-                    <div id="roomsGridContainer" class="space-y-6">
-                        <!-- Preenchido por piso via JS -->
-                    </div>
+                    <div id="roomsGridContainer" class="space-y-6"></div>
                 </section>
 
                 <!-- ==================== ABA 3: VENDAS, RESERVAS & CAIXA ==================== -->
@@ -498,11 +485,11 @@
                         </div>
 
                         <div class="flex items-center gap-2">
-                            <button type="button" onclick="openBookingModal('WALKIN')"
+                            <button type="button" onclick="openBookingModal('venda')"
                                 class="px-3.5 py-2 rounded-xl crimson-gradient text-white text-xs font-bold cursor-pointer">
                                 + Nova Venda de Quarto
                             </button>
-                            <button type="button" onclick="openBookingModal('RESERVATION')"
+                            <button type="button" onclick="openBookingModal('reserva')"
                                 class="px-3.5 py-2 rounded-xl gold-gradient text-espresso text-xs font-bold cursor-pointer">
                                 + Nova Reserva
                             </button>
@@ -548,9 +535,7 @@
                                         <th class="p-3.5 text-right">Ações</th>
                                     </tr>
                                 </thead>
-                                <tbody id="operationsTableBody" class="divide-y divide-gold/30">
-                                    <!-- Preenchido via JS -->
-                                </tbody>
+                                <tbody id="operationsTableBody" class="divide-y divide-gold/30"></tbody>
                             </table>
                         </div>
                     </div>
@@ -565,7 +550,7 @@
                                 Zona de Consulta para Camareiras — Quartos Vendidos e Deixados
                             </h2>
                             <p class="text-xs text-espresso/70 mt-0.5">
-                                Consulte aqui todos os quartos deixados (check-out concluído) para indicar às camareiras quais quartos devem ser arrumados.
+                                Todo quarto vendido e deixado aparece aqui para os recepcionistas indicarem às camareiras quais quartos arrumar.
                             </p>
                         </div>
                         <div class="flex items-center gap-2">
@@ -580,9 +565,7 @@
                         </div>
                     </div>
 
-                    <div id="housekeepingListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <!-- Preenchido via JS -->
-                    </div>
+                    <div id="housekeepingListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                 </section>
 
                 <!-- ==================== ABA 5: CALENDÁRIO DE TURNOS 24H & FOLGAS ==================== -->
@@ -590,7 +573,7 @@
                     <div class="bg-white p-4 rounded-2xl border border-gold/60 flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="font-bold text-base text-espresso">Calendário de Turnos 24h (08:00 às 08:00) + 2 Dias de Folga</h2>
-                            <p class="text-xs text-espresso/70">Cada recepcionista trabalha 24h das 08:00 às 08:00 do dia seguinte e usufrui de 2 dias de folga.</p>
+                            <p class="text-xs text-espresso/70">Regime 24x48: cada recepcionista trabalha 24h (08:00 às 08:00 do dia seguinte) e fica 2 dias de folga.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <input type="month" id="scheduleMonthPicker" onchange="renderScheduleCalendar()"
@@ -602,9 +585,7 @@
                         </div>
                     </div>
 
-                    <div id="scheduleCalendarGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
-                        <!-- Preenchido via JS -->
-                    </div>
+                    <div id="scheduleCalendarGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3"></div>
                 </section>
 
                 <!-- ==================== ABA 6: ESTATÍSTICAS & METAS (EXCLUSIVO ADMIN) ==================== -->
@@ -631,12 +612,10 @@
                     </div>
 
                     <!-- Painel de Aviso de Objetivos Alcançados / Não Alcançados -->
-                    <div id="goalsStatusBanner" class="p-4 rounded-2xl border-2 border-gold bg-white space-y-2">
-                        <!-- Preenchido via JS -->
-                    </div>
+                    <div id="goalsStatusBanner" class="p-4 rounded-2xl border-2 border-gold bg-white space-y-2"></div>
 
-                    <!-- Configuração de Metas Mensais (Individual e Coletiva) -->
-                    <div class="bg-white p-5 rounded-2xl border border-gold/60 space-y-4">
+                    <!-- Indicador Informativo de Turnos Ainda em Aberto (Não Contabilizados nas Estatísticas Fechadas) -->
+                    <div id="openShiftsInfoBox" class="p-3.5 rounded-2xl bg-ivory border border-gold/60 text-xs flex flex-wrap items-center justify-between gap-2"></div>
                         <h3 class="font-bold text-sm uppercase tracking-wider text-espresso">
                             Definir Metas Mensais (Individual por Recepcionista e Coletiva)
                         </h3>
@@ -646,9 +625,7 @@
                                 <input type="number" id="goalCollectiveInput" min="0" step="5000"
                                     class="w-full px-3 py-2 rounded-xl border border-gold bg-ivory-light text-xs font-extrabold">
                             </div>
-                            <div id="individualGoalsInputsContainer" class="md:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <!-- Preenchido via JS -->
-                            </div>
+                            <div id="individualGoalsInputsContainer" class="md:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
                         </div>
                         <div class="flex justify-end">
                             <button type="button" onclick="saveMonthlyGoals()"
@@ -659,13 +636,28 @@
                     </div>
 
                     <!-- Cartões Estatísticos por Recepcionista -->
-                    <div id="receptionistStatsCards" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <!-- Preenchido via JS -->
-                    </div>
+                    <div id="receptionistStatsCards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
                 </section>
 
-                <!-- ==================== ABA 7: ADMINISTRAÇÃO & EQUIPA (EXCLUSIVO ADMIN) ==================== -->
+                <!-- ==================== ABA 7: ADMINISTRAÇÃO & BASE DE DADOS (EXCLUSIVO ADMIN) ==================== -->
                 <section id="tab-admin" class="hidden space-y-6">
+                    <!-- Conexão Supabase -->
+                    <div class="bg-white p-5 rounded-2xl border-2 border-gold flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-bold text-base text-espresso flex items-center gap-2">
+                                <i data-lucide="database" class="w-4 h-4 text-crimson"></i>
+                                Ligação à Base de Dados Supabase (GitHub Pages Ready)
+                            </h3>
+                            <p id="adminDbStatusDesc" class="text-xs text-espresso/75 mt-0.5">
+                                Configure o Project URL e a Anon Key do Supabase para sincronizar todos os computadores em tempo real.
+                            </p>
+                        </div>
+                        <button type="button" onclick="openSupabaseConfigModal()"
+                            class="px-4 py-2.5 rounded-xl gold-gradient text-espresso text-xs font-extrabold shrink-0 cursor-pointer">
+                            Configurar Supabase
+                        </button>
+                    </div>
+
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                         <!-- Redefinir Nome e Senha do Administrador -->
                         <div class="bg-white p-5 rounded-2xl border border-gold/60 space-y-3.5">
@@ -709,9 +701,7 @@
                     <!-- Lista de Recepcionistas para Editar Nome/Senha ou Remover -->
                     <div class="bg-white p-5 rounded-2xl border border-gold/60 space-y-4">
                         <h3 class="font-bold text-base text-espresso">Recepcionistas Cadastrados (Redefinir Nome / Senha ou Remover)</h3>
-                        <div id="adminReceptionistsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <!-- Preenchido via JS -->
-                        </div>
+                        <div id="adminReceptionistsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
                     </div>
 
                     <!-- Limpar / Zerar Dados de Vendas e Reservas -->
@@ -732,6 +722,52 @@
         </main>
     </div>
 
+    <!-- ==================== MODAL: CONFIGURAÇÃO DO SUPABASE ==================== -->
+    <div id="supabaseConfigModal" class="hidden fixed inset-0 z-[70] bg-black/65 flex items-center justify-center p-4">
+        <div class="bg-ivory-light border-2 border-gold rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl">
+            <div class="crimson-gradient px-5 py-4 text-white flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="database" class="w-4 h-4 text-gold-light"></i>
+                    Conectar Base de Dados Supabase
+                </h3>
+                <button type="button" onclick="closeSupabaseConfigModal()" class="text-white/80 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveSupabaseCredentials(event)" class="p-5 space-y-4 text-xs">
+                <p class="text-espresso/80 leading-relaxed">
+                    Cole abaixo o <strong>Project URL</strong> e a <strong>anon public key</strong> do seu projeto Supabase (em <em>Project Settings → API</em>). A ligação será guardada automaticamente neste navegador.
+                </p>
+                <div>
+                    <label class="block font-bold uppercase text-espresso/75 mb-1">Supabase Project URL</label>
+                    <input type="url" id="sbUrlInput" placeholder="https://xxxxxxxxxxxx.supabase.co"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-gold bg-white font-mono text-xs">
+                </div>
+                <div>
+                    <label class="block font-bold uppercase text-espresso/75 mb-1">Supabase Anon Public Key</label>
+                    <input type="text" id="sbKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-gold bg-white font-mono text-xs">
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                    <button type="button" onclick="disconnectSupabase()"
+                        class="px-3.5 py-2 rounded-xl border border-crimson text-crimson font-bold cursor-pointer">
+                        Usar Modo Local
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeSupabaseConfigModal()"
+                            class="px-4 py-2 rounded-xl border border-gold bg-white font-bold cursor-pointer">
+                            Fechar
+                        </button>
+                        <button type="submit"
+                            class="px-5 py-2 rounded-xl crimson-gradient text-white font-extrabold cursor-pointer">
+                            Ligar e Sincronizar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ==================== MODAL: VENDA DE QUARTO / RESERVA ==================== -->
     <div id="bookingModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-ivory-light border-2 border-gold rounded-3xl w-full max-w-xl overflow-hidden shadow-2xl my-auto">
@@ -748,8 +784,8 @@
                         <label class="block font-bold uppercase text-espresso/75 mb-1">Modalidade</label>
                         <select id="bookingModeSelect" onchange="updateBookingPricePreview()"
                             class="w-full px-3 py-2.5 rounded-xl border border-gold bg-white font-bold">
-                            <option value="WALKIN">Venda de Quarto (Entrada Imediata)</option>
-                            <option value="RESERVATION">Reserva Antecipada</option>
+                            <option value="venda">Venda de Quarto (Entrada Imediata)</option>
+                            <option value="reserva">Reserva Antecipada</option>
                         </select>
                     </div>
 
@@ -757,7 +793,6 @@
                         <label class="block font-bold uppercase text-espresso/75 mb-1">Quarto (17 Quartos)</label>
                         <select id="bookingRoomSelect" onchange="onRoomSelectionChange()"
                             class="w-full px-3 py-2.5 rounded-xl border border-gold bg-white font-bold">
-                            <!-- Preenchido via JS -->
                         </select>
                     </div>
                 </div>
@@ -767,8 +802,8 @@
                     <label class="block font-bold text-amber-950 mb-1">Quarto 002 — Configuração de Camas:</label>
                     <select id="room002BedType" onchange="updateBookingPricePreview()"
                         class="w-full px-3 py-2 rounded-xl border border-amber-400 bg-white font-bold">
-                        <option value="1_BED">1 Cama — 20.000 Kz / diária</option>
-                        <option value="2_BEDS">2 Camas — 40.000 Kz / diária</option>
+                        <option value="1 Cama">1 Cama — 20.000 Kz / diária</option>
+                        <option value="2 Camas">2 Camas — 40.000 Kz / diária</option>
                     </select>
                 </div>
 
@@ -809,16 +844,16 @@
                         <select id="paymentMethodSelect"
                             class="w-full px-3 py-2.5 rounded-xl border border-gold bg-white font-bold">
                             <option value="TPA">TPA</option>
-                            <option value="CASH">Cash</option>
-                            <option value="TRANSFER">Transferência</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Transferência">Transferência</option>
                         </select>
                     </div>
                     <div>
                         <label class="block font-bold uppercase text-espresso/75 mb-1">Estado do Pagamento</label>
                         <select id="paymentStatusSelect"
                             class="w-full px-3 py-2.5 rounded-xl border border-gold bg-white font-bold">
-                            <option value="PAID">Pago</option>
-                            <option value="UNPAID">Por Pagar</option>
+                            <option value="pago">Pago</option>
+                            <option value="por_pagar">Por Pagar</option>
                         </select>
                     </div>
                 </div>
@@ -870,7 +905,7 @@
         <div class="bg-ivory-light border-2 border-crimson rounded-3xl w-full max-w-md overflow-hidden shadow-2xl alert-urgent-pulse">
             <div class="crimson-gradient px-5 py-4 text-white flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <i data-lucide="bell-ring" class="w-5 h-5 text-gold-bright"></i>
+                    <i data-lucide="bell-ring" class="w-5 h-5 text-gold-light"></i>
                     <h3 id="alertPopupTitle" class="font-extrabold text-sm uppercase tracking-wider">Alerta de Reserva!</h3>
                 </div>
                 <span id="alertPopupMilestoneBadge" class="px-2.5 py-0.5 rounded-full bg-gold-light text-crimson font-extrabold text-[11px]"></span>
@@ -921,7 +956,7 @@
                     </button>
                     <button type="button" onclick="confirmCloseShiftAndLogout()"
                         class="px-5 py-2.5 rounded-xl crimson-gradient text-white font-extrabold cursor-pointer">
-                        Confirmar Fecho & Sair
+                        Fechar Turno Definitivamente
                     </button>
                 </div>
             </div>
@@ -958,84 +993,80 @@
     </div>
 
     <!-- TOAST DE NOTIFICAÇÃO -->
-    <div id="toastContainer" class="fixed bottom-4 right-4 z-[70] space-y-2 pointer-events-none"></div>
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-[80] space-y-2 pointer-events-none"></div>
 
     <script>
-        // ==================== DADOS OFICIAIS DO RESIDENCIAL CANTINHO ====================
+        // ============================================================================
+        // CONFIGURAÇÃO SUPABASE (COLE AQUI AS SUAS CHAVES PARA PUBLICAR NO GITHUB PAGES
+        // OU CONFIGURE DIRETAMENTE PELO BOTÃO "LIGAR BASE DE DADOS" NA INTERFACE)
+        // ============================================================================
+        const DEFAULT_SUPABASE_URL = "";
+        const DEFAULT_SUPABASE_ANON_KEY = "";
+
+        const SB_CRED_STORAGE_KEY = 'cr_supabase_credentials_v1';
+        const LOCAL_FALLBACK_KEY = 'cr_hotel_local_fallback_v1';
+
         const HOTEL = {
             name: 'RESIDENCIAL CANTINHO',
             nif: '5000792993',
             email: 'geral.cantodorepouso@hotmail.com',
-            phone: '940 996 882',
+            phone: '+244 940 996 882',
             whatsappCatalog: 'https://wa.me/c/244940996882',
             checkInTime: '14:00',
-            checkOutTime: '12:00',
-            breakfastIncluded: false
+            checkOutTime: '12:00'
         };
 
-        // 17 Quartos Oficiais por Piso e Tarifa em Kwanzas (Kz)
-        const ROOMS_CATALOG = [
-            { number: '001', floor: 'Rés-do-Chão', category: 'Standard', rate: 25000, flexibleBeds: false },
-            { number: '002', floor: 'Rés-do-Chão', category: 'Duplo Flexível (1 ou 2 Camas)', rate: 20000, rateTwoBeds: 40000, flexibleBeds: true },
-            { number: '003', floor: 'Rés-do-Chão', category: 'Standard', rate: 25000, flexibleBeds: false },
-
-            { number: '101', floor: '1º Andar', category: 'Conforto', rate: 40000, flexibleBeds: false },
-            { number: '102', floor: '1º Andar', category: 'Standard', rate: 25000, flexibleBeds: false },
-            { number: '103', floor: '1º Andar', category: 'Standard', rate: 25000, flexibleBeds: false },
-            { number: '104', floor: '1º Andar', category: 'Executivo', rate: 45000, flexibleBeds: false },
-            { number: '105', floor: '1º Andar', category: 'Standard', rate: 25000, flexibleBeds: false },
-            { number: '106', floor: '1º Andar', category: 'Executivo', rate: 45000, flexibleBeds: false },
-            { number: '107', floor: '1º Andar', category: 'Executivo', rate: 45000, flexibleBeds: false },
-            { number: '108', floor: '1º Andar', category: 'Standard', rate: 25000, flexibleBeds: false },
-
-            { number: '201', floor: '2º Andar', category: 'Executivo', rate: 45000, flexibleBeds: false },
-            { number: '202', floor: '2º Andar', category: 'Standard', rate: 25000, flexibleBeds: false },
-            { number: '203', floor: '2º Andar', category: 'Standard', rate: 25000, flexibleBeds: false },
-            { number: '204', floor: '2º Andar', category: 'Standard', rate: 25000, flexibleBeds: false },
-            { number: '205', floor: '2º Andar', category: 'Suíte Superior', rate: 60000, flexibleBeds: false },
-            { number: '206', floor: '2º Andar', category: 'Suíte Superior', rate: 60000, flexibleBeds: false }
+        // Catálogo oficial dos 17 quartos do Residencial Cantinho
+        const DEFAULT_ROOMS = [
+            { numero: '001', andar: 'Rés-do-chão', descricao: 'Quarto Standard', preco_diaria: 25000, preco_duas_camas: null, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
+            { numero: '002', andar: 'Rés-do-chão', descricao: 'Quarto Twin (1 ou 2 Camas)', preco_diaria: 20000, preco_duas_camas: 40000, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
+            { numero: '003', andar: 'Rés-do-chão', descricao: 'Quarto Standard', preco_diaria: 25000, preco_duas_camas: null, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
+            { numero: '101', andar: '1º Andar', descricao: 'Quarto Superior', preco_diaria: 40000, preco_duas_camas: null, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
+            { numero: '102', andar: '1º Andar', descricao: 'Quarto Standard', preco_diaria: 25000, preco_duas_camas: null, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
+            { numero: '103', andar: '1º Andar', descricao: 'Quarto Standard', preco_diaria: 25000, preco_duas_camas: null, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
+            { numero: '104', andar: '1º Andar', descricao: 'Quarto Executivo', preco_diaria: 45000, preco_duas_camas: null, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
+            { numero: '105', andar: '1º Andar', descricao: 'Quarto Standard', preco_diaria: 25000, preco_duas_camas: null, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
+            { numero: '106', andar: '1º Andar', descricao: 'Quarto Executivo', preco_diaria: 45000, preco_duas_camas: null, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
+            { numero: '107', andar: '1º Andar', descricao: 'Quarto Executivo', preco_diaria: 45000, preco_duas_camas: null, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
+            { numero: '108', andar: '1º Andar', descricao: 'Quarto Standard', preco_diaria: 25000, preco_duas_camas: null, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
+            { numero: '201', andar: '2º Andar', descricao: 'Quarto Executivo', preco_diaria: 45000, preco_duas_camas: null, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
+            { numero: '202', andar: '2º Andar', descricao: 'Quarto Standard', preco_diaria: 25000, preco_duas_camas: null, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
+            { numero: '203', andar: '2º Andar', descricao: 'Quarto Standard', preco_diaria: 25000, preco_duas_camas: null, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
+            { numero: '204', andar: '2º Andar', descricao: 'Quarto Standard', preco_diaria: 25000, preco_duas_camas: null, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
+            { numero: '205', andar: '2º Andar', descricao: 'Suíte VIP', preco_diaria: 60000, preco_duas_camas: null, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
+            { numero: '206', andar: '2º Andar', descricao: 'Suíte VIP', preco_diaria: 60000, preco_duas_camas: null, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null }
         ];
 
-        // 7 Marcos de Antecedência para Alertas (em minutos)
         const ALERT_MILESTONES = [
-            { label: '48h antes', minutes: 48 * 60 },
-            { label: '24h antes', minutes: 24 * 60 },
-            { label: '12h antes', minutes: 12 * 60 },
-            { label: '6h antes', minutes: 6 * 60 },
-            { label: '3h antes', minutes: 3 * 60 },
-            { label: '2h antes', minutes: 2 * 60 },
-            { label: '1h30 antes', minutes: 90 }
+            { label: '48h', text: '48h antes', minutes: 48 * 60 },
+            { label: '24h', text: '24h antes', minutes: 24 * 60 },
+            { label: '12h', text: '12h antes', minutes: 12 * 60 },
+            { label: '6h', text: '6h antes', minutes: 6 * 60 },
+            { label: '3h', text: '3h antes', minutes: 3 * 60 },
+            { label: '2h', text: '2h antes', minutes: 2 * 60 },
+            { label: '1h30', text: '1h30 antes', minutes: 90 }
         ];
 
-        // Chaves de Armazenamento Local (sem lógica de backup)
-        const STORAGE_KEYS = {
-            USERS: 'cr_hotel_users_clean_v1',
-            BOOKINGS: 'cr_hotel_bookings_clean_v1',
-            HOUSEKEEPING: 'cr_hotel_housekeeping_clean_v1',
-            SHIFT_LOGS: 'cr_hotel_shift_logs_clean_v1',
-            SCHEDULE: 'cr_hotel_schedule_clean_v1',
-            GOALS: 'cr_hotel_goals_clean_v1'
-        };
+        // Estado em Memória
+        let supabaseClient = null;
+        let isSupabaseConnected = false;
+        let realtimeChannel = null;
 
-        const IDB_NAME = 'ResidencialCantinhoCleanDB_v1';
-        const IDB_STORE = 'SystemState';
-
-        let usersData = {
-            admin: { id: 'admin', name: 'Administrador', pin: '1234', role: 'ADMIN' },
-            receptionists: [
-                { id: 'rec_1', name: 'Juvino Zua', pin: '1111', role: 'RECEPTIONIST' },
-                { id: 'rec_2', name: 'Belmira José', pin: '2222', role: 'RECEPTIONIST' },
-                { id: 'rec_3', name: 'Maria Pachio', pin: '3333', role: 'RECEPTIONIST' }
-            ]
-        };
-
-        let bookings = [];
-        let housekeepingQueue = [];
-        let closedShiftLogs = [];
-        let scheduleMap = {};
-        let monthlyGoals = {
-            collective: 1500000,
-            individual: { rec_1: 500000, rec_2: 500000, rec_3: 500000 }
+        let state = {
+            config: {
+                id: 1,
+                meta_mensal_coletiva: 3000000
+            },
+            users: [
+                { id: '11111111-1111-1111-1111-111111111111', nome: 'Administrador Geral', perfil: 'admin', pin: '1234', meta_mensal_individual: 0, ativo: true },
+                { id: '22222222-2222-2222-2222-222222222222', nome: 'Juvino Zua', perfil: 'recepcionista', pin: '1111', meta_mensal_individual: 1000000, ativo: true },
+                { id: '33333333-3333-3333-3333-333333333333', nome: 'Belmira José', perfil: 'recepcionista', pin: '2222', meta_mensal_individual: 1000000, ativo: true },
+                { id: '44444444-4444-4444-4444-444444444444', nome: 'Maria Pachio', perfil: 'recepcionista', pin: '3333', meta_mensal_individual: 1000000, ativo: true }
+            ],
+            rooms: JSON.parse(JSON.stringify(DEFAULT_ROOMS)),
+            bookings: [],
+            closedShifts: [],
+            schedules: {} // { 'YYYY-MM-DD': { data_servico, recepcionista_id, recepcionista_nome } }
         };
 
         let currentUser = null;
@@ -1046,20 +1077,50 @@
         let soundEnabled = true;
         let activeAlertItem = null;
         let snoozedAlerts = {};
-        let idbDb = null;
+        let deferredInstallPrompt = null;
 
-        // ==================== ARMAZENAMENTO LOCAL ESTÁVEL (LOCALSTORAGE + INDEXEDDB) ====================
+        // ==================== SUPORTE PWA (INSTALAÇÃO RÁPIDA COMO APP) ====================
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btnInstall = document.getElementById('btnInstalarApp');
+            if (btnInstall) {
+                btnInstall.classList.remove('hidden');
+                btnInstall.classList.add('inline-flex');
+            }
+        });
+
+        async function instalarAppCantinho() {
+            if (!deferredInstallPrompt) {
+                showToast('No navegador, use o menu (⋮) > "Instalar Residencial Cantinho".');
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                const btnInstall = document.getElementById('btnInstalarApp');
+                if (btnInstall) btnInstall.classList.add('hidden');
+            }
+            deferredInstallPrompt = null;
+        }
+
+        // ==================== INICIALIZAÇÃO & CONEXÃO SUPABASE ====================
         document.addEventListener('DOMContentLoaded', async () => {
-            await initIndexedDB();
-            await loadSystemState();
+            const now = new Date();
+            document.getElementById('scheduleMonthPicker').value =
+                `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+            await initDataLayer();
             populateLoginSelect();
             populateBookingRoomSelect();
             setOperationFilter('ALL');
             setStatsPeriod('MONTHLY');
-
-            const now = new Date();
-            document.getElementById('scheduleMonthPicker').value =
-                `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
             updateClock();
             setInterval(updateClock, 1000);
@@ -1067,175 +1128,245 @@
             lucide.createIcons();
         });
 
-        function initIndexedDB() {
-            return new Promise((resolve) => {
-                if (!window.indexedDB) {
-                    resolve(null);
-                    return;
+        function getActiveSupabaseCredentials() {
+            if (DEFAULT_SUPABASE_URL && DEFAULT_SUPABASE_ANON_KEY) {
+                return { url: DEFAULT_SUPABASE_URL.trim(), key: DEFAULT_SUPABASE_ANON_KEY.trim() };
+            }
+            try {
+                const saved = JSON.parse(localStorage.getItem(SB_CRED_STORAGE_KEY) || 'null');
+                if (saved && saved.url && saved.key) {
+                    return { url: saved.url.trim(), key: saved.key.trim() };
                 }
+            } catch (e) {}
+            return null;
+        }
+
+        async function initDataLayer() {
+            const creds = getActiveSupabaseCredentials();
+            if (creds && window.supabase && typeof window.supabase.createClient === 'function') {
                 try {
-                    const req = indexedDB.open(IDB_NAME, 1);
-                    req.onupgradeneeded = (e) => {
-                        const db = e.target.result;
-                        if (!db.objectStoreNames.contains(IDB_STORE)) {
-                            db.createObjectStore(IDB_STORE);
-                        }
-                    };
-                    req.onsuccess = (e) => {
-                        idbDb = e.target.result;
-                        resolve(idbDb);
-                    };
-                    req.onerror = () => resolve(null);
+                    supabaseClient = window.supabase.createClient(creds.url, creds.key);
+                    const ok = await pullAllFromSupabase();
+                    if (ok) {
+                        isSupabaseConnected = true;
+                        updateConnectionBadges(true, 'Supabase Conectado (Tempo Real)');
+                        subscribeToSupabaseRealtime();
+                        return;
+                    }
                 } catch (err) {
-                    resolve(null);
+                    console.error('Falha ao conectar Supabase:', err);
                 }
-            });
+            }
+
+            // Fallback Local Automático
+            isSupabaseConnected = false;
+            supabaseClient = null;
+            loadLocalFallbackState();
+            updateConnectionBadges(false, 'Modo Local (Supabase não ligado)');
         }
 
-        function idbGetState() {
-            return new Promise((resolve) => {
-                if (!idbDb) { resolve(null); return; }
-                try {
-                    const tx = idbDb.transaction(IDB_STORE, 'readonly');
-                    const req = tx.objectStore(IDB_STORE).get('STATE');
-                    req.onsuccess = () => resolve(req.result || null);
-                    req.onerror = () => resolve(null);
-                } catch (err) {
-                    resolve(null);
-                }
-            });
-        }
+        function updateConnectionBadges(connected, labelText) {
+            const dotClass = connected ? 'bg-emerald-500' : 'bg-amber-500';
+            const loginDot = document.getElementById('loginDbDot');
+            const loginLbl = document.getElementById('loginDbLabel');
+            const headerDot = document.getElementById('headerDbDot');
+            const headerTxt = document.getElementById('headerDbText');
+            const adminDesc = document.getElementById('adminDbStatusDesc');
 
-        function idbPutState(payload) {
-            return new Promise((resolve) => {
-                if (!idbDb) { resolve(false); return; }
-                try {
-                    const tx = idbDb.transaction(IDB_STORE, 'readwrite');
-                    tx.objectStore(IDB_STORE).put(payload, 'STATE');
-                    tx.oncomplete = () => resolve(true);
-                    tx.onerror = () => resolve(false);
-                } catch (err) {
-                    resolve(false);
-                }
-            });
-        }
-
-        function getSnapshotPayload() {
-            return {
-                usersData,
-                bookings,
-                housekeepingQueue,
-                closedShiftLogs,
-                scheduleMap,
-                monthlyGoals
-            };
-        }
-
-        function applySnapshotPayload(data) {
-            if (!data || typeof data !== 'object') return;
-            if (data.usersData) usersData = data.usersData;
-            if (Array.isArray(data.bookings)) bookings = data.bookings;
-            if (Array.isArray(data.housekeepingQueue)) housekeepingQueue = data.housekeepingQueue;
-            if (Array.isArray(data.closedShiftLogs)) closedShiftLogs = data.closedShiftLogs;
-            if (data.scheduleMap && typeof data.scheduleMap === 'object') scheduleMap = data.scheduleMap;
-            if (data.monthlyGoals && typeof data.monthlyGoals === 'object') {
-                monthlyGoals = {
-                    collective: Number(data.monthlyGoals.collective) || 1500000,
-                    individual: { ...(data.monthlyGoals.individual || {}) }
-                };
+            if (loginDot) loginDot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${dotClass}`;
+            if (loginLbl) loginLbl.textContent = labelText;
+            if (headerDot) headerDot.className = `w-2 h-2 rounded-full ${dotClass}`;
+            if (headerTxt) headerTxt.textContent = connected ? 'Supabase Online' : 'Modo Local';
+            if (adminDesc) {
+                adminDesc.textContent = connected
+                    ? 'Ligado à base de dados PostgreSQL no Supabase. Todos os dados são sincronizados em tempo real.'
+                    : 'Atualmente em Modo Local. Clique em "Configurar Supabase" para ligar à sua base de dados online.';
             }
         }
 
-        async function loadSystemState() {
-            const idbState = await idbGetState();
-            if (idbState && idbState.usersData) {
-                applySnapshotPayload(idbState);
-                writeLocalStorageMirror();
+        async function pullAllFromSupabase() {
+            if (!supabaseClient) return false;
+            try {
+                const [cfgRes, usersRes, roomsRes, bookingsRes, shiftsRes, schedRes] = await Promise.all([
+                    supabaseClient.from('configuracoes_hotel').select('*').eq('id', 1).maybeSingle(),
+                    supabaseClient.from('utilizadores').select('*').eq('ativo', true).order('criado_em', { ascending: true }),
+                    supabaseClient.from('quartos').select('*').order('numero', { ascending: true }),
+                    supabaseClient.from('reservas_vendas').select('*').order('criado_em', { ascending: false }),
+                    supabaseClient.from('fechos_turno').select('*').order('fim_turno', { ascending: false }),
+                    supabaseClient.from('escalas_turno').select('*')
+                ]);
+
+                if (usersRes.error || roomsRes.error || bookingsRes.error) {
+                    console.error('Erro de consulta Supabase:', usersRes.error || roomsRes.error || bookingsRes.error);
+                    return false;
+                }
+
+                if (cfgRes.data) state.config = cfgRes.data;
+                if (usersRes.data && usersRes.data.length) state.users = usersRes.data;
+                if (roomsRes.data && roomsRes.data.length) state.rooms = roomsRes.data;
+                state.bookings = bookingsRes.data || [];
+                state.closedShifts = shiftsRes.data || [];
+
+                const schedObj = {};
+                (schedRes.data || []).forEach(row => {
+                    schedObj[row.data_servico] = row;
+                });
+                state.schedules = schedObj;
+                return true;
+            } catch (err) {
+                console.error('Exceção ao carregar Supabase:', err);
+                return false;
+            }
+        }
+
+        function subscribeToSupabaseRealtime() {
+            if (!supabaseClient) return;
+            if (realtimeChannel) {
+                supabaseClient.removeChannel(realtimeChannel);
+            }
+
+            realtimeChannel = supabaseClient
+                .channel('residencial-cantinho-sync')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'quartos' }, async () => {
+                    await pullAllFromSupabase();
+                    if (currentUser) renderAllViews();
+                })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'reservas_vendas' }, async () => {
+                    await pullAllFromSupabase();
+                    if (currentUser) renderAllViews();
+                })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'fechos_turno' }, async () => {
+                    await pullAllFromSupabase();
+                    if (currentUser) renderAllViews();
+                })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'utilizadores' }, async () => {
+                    await pullAllFromSupabase();
+                    populateLoginSelect();
+                    if (currentUser) renderAllViews();
+                })
+                .subscribe();
+        }
+
+        function loadLocalFallbackState() {
+            try {
+                const raw = localStorage.getItem(LOCAL_FALLBACK_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.config) state.config = parsed.config;
+                    if (parsed.users) state.users = parsed.users;
+                    if (parsed.rooms) state.rooms = parsed.rooms;
+                    if (parsed.bookings) state.bookings = parsed.bookings;
+                    if (parsed.closedShifts) state.closedShifts = parsed.closedShifts;
+                    if (parsed.schedules) state.schedules = parsed.schedules;
+                }
+            } catch (e) {}
+
+            if (!Object.keys(state.schedules).length) {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = now.getMonth();
+                const days = new Date(y, m + 1, 0).getDate();
+                const recs = getReceptionistsList();
+                if (recs.length) {
+                    for (let d = 1; d <= days; d++) {
+                        const dateKey = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                        const chosen = recs[Math.floor((d - 1) / 3) % recs.length];
+                        state.schedules[dateKey] = {
+                            data_servico: dateKey,
+                            recepcionista_id: chosen.id,
+                            recepcionista_nome: chosen.nome
+                        };
+                    }
+                }
+            }
+            saveLocalFallbackState();
+        }
+
+        function saveLocalFallbackState() {
+            try {
+                localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function openSupabaseConfigModal() {
+            const creds = getActiveSupabaseCredentials();
+            document.getElementById('sbUrlInput').value = creds ? creds.url : '';
+            document.getElementById('sbKeyInput').value = creds ? creds.key : '';
+            document.getElementById('supabaseConfigModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeSupabaseConfigModal() {
+            document.getElementById('supabaseConfigModal').classList.add('hidden');
+        }
+
+        async function saveSupabaseCredentials(event) {
+            event.preventDefault();
+            const url = document.getElementById('sbUrlInput').value.trim();
+            const key = document.getElementById('sbKeyInput').value.trim();
+
+            if (!url || !key) {
+                showToast('Preencha o Project URL e a Anon Key do Supabase.');
                 return;
             }
 
-            try {
-                const rawUsers = localStorage.getItem(STORAGE_KEYS.USERS);
-                const rawBookings = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
-                const rawHK = localStorage.getItem(STORAGE_KEYS.HOUSEKEEPING);
-                const rawShifts = localStorage.getItem(STORAGE_KEYS.SHIFT_LOGS);
-                const rawSchedule = localStorage.getItem(STORAGE_KEYS.SCHEDULE);
-                const rawGoals = localStorage.getItem(STORAGE_KEYS.GOALS);
+            localStorage.setItem(SB_CRED_STORAGE_KEY, JSON.stringify({ url, key }));
+            await initDataLayer();
+            populateLoginSelect();
+            if (currentUser) renderAllViews();
 
-                if (rawUsers) usersData = JSON.parse(rawUsers);
-                if (rawBookings) bookings = JSON.parse(rawBookings);
-                if (rawHK) housekeepingQueue = JSON.parse(rawHK);
-                if (rawShifts) closedShiftLogs = JSON.parse(rawShifts);
-                if (rawSchedule) scheduleMap = JSON.parse(rawSchedule);
-                if (rawGoals) monthlyGoals = JSON.parse(rawGoals);
-            } catch (err) {
-                console.error('Erro ao ler dados locais:', err);
-            }
-
-            if (!Object.keys(scheduleMap).length) {
-                seedInitialSchedule();
-            }
-            await persistSystemState(false);
-        }
-
-        function writeLocalStorageMirror() {
-            try {
-                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersData));
-                localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
-                localStorage.setItem(STORAGE_KEYS.HOUSEKEEPING, JSON.stringify(housekeepingQueue));
-                localStorage.setItem(STORAGE_KEYS.SHIFT_LOGS, JSON.stringify(closedShiftLogs));
-                localStorage.setItem(STORAGE_KEYS.SCHEDULE, JSON.stringify(scheduleMap));
-                localStorage.setItem(STORAGE_KEYS.GOALS, JSON.stringify(monthlyGoals));
-            } catch (err) {
-                console.error('Erro ao gravar localStorage:', err);
+            if (isSupabaseConnected) {
+                closeSupabaseConfigModal();
+                showToast('Ligado com sucesso à base de dados Supabase!');
+            } else {
+                showToast('Não foi possível validar as chaves ou tabelas no Supabase. Verifique a URL e a Key.');
             }
         }
 
-        async function persistSystemState(shouldRender = true) {
-            writeLocalStorageMirror();
-            await idbPutState(getSnapshotPayload());
-            if (shouldRender && currentUser) {
-                renderAllViews();
+        async function disconnectSupabase() {
+            localStorage.removeItem(SB_CRED_STORAGE_KEY);
+            if (realtimeChannel && supabaseClient) {
+                supabaseClient.removeChannel(realtimeChannel);
             }
-        }
-
-        function seedInitialSchedule() {
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = now.getMonth();
-            const daysInMonth = new Date(year, month + 1, 0).getDate();
-            const recs = usersData.receptionists;
-            if (!recs.length) return;
-
-            for (let d = 1; d <= daysInMonth; d++) {
-                const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                const idx = Math.floor((d - 1) / 3) % recs.length;
-                scheduleMap[key] = recs[idx].id;
-            }
+            isSupabaseConnected = false;
+            supabaseClient = null;
+            loadLocalFallbackState();
+            populateLoginSelect();
+            if (currentUser) renderAllViews();
+            updateConnectionBadges(false, 'Modo Local (Supabase desligado)');
+            closeSupabaseConfigModal();
+            showToast('Alterado para Modo Local.');
         }
 
         // ==================== AUTENTICAÇÃO & FECHO DE TURNO ====================
+        function getAdminUser() {
+            return state.users.find(u => u.perfil === 'admin' && u.ativo) || state.users[0];
+        }
+
+        function getReceptionistsList() {
+            return state.users.filter(u => u.perfil === 'recepcionista' && u.ativo);
+        }
+
         function populateLoginSelect() {
             const select = document.getElementById('loginUserSelect');
-            const options = [
-                `<option value="${usersData.admin.id}">${usersData.admin.name} (Administrador)</option>`,
-                ...usersData.receptionists.map(r =>
-                    `<option value="${r.id}">${r.name} (Recepcionista)</option>`
-                )
-            ];
-            select.innerHTML = options.join('');
+            const admin = getAdminUser();
+            const recs = getReceptionistsList();
+
+            const opts = [];
+            if (admin) {
+                opts.push(`<option value="${admin.id}">${admin.nome} (Administrador)</option>`);
+            }
+            recs.forEach(r => {
+                opts.push(`<option value="${r.id}">${r.nome} (Recepcionista)</option>`);
+            });
+            select.innerHTML = opts.join('');
             onLoginUserChange();
         }
 
-        function findUserById(userId) {
-            if (userId === usersData.admin.id) return usersData.admin;
-            return usersData.receptionists.find(r => r.id === userId) || null;
-        }
-
         function onLoginUserChange() {
-            const selectedId = document.getElementById('loginUserSelect').value;
-            const user = findUserById(selectedId);
-            document.getElementById('loginUserNameDisplay').value = user ? user.name : '';
+            const id = document.getElementById('loginUserSelect').value;
+            const user = state.users.find(u => u.id === id);
+            document.getElementById('loginUserNameDisplay').value = user ? user.nome : '';
             document.getElementById('loginPinInput').value = '';
             document.getElementById('loginErrorMsg').classList.add('hidden');
         }
@@ -1253,13 +1384,17 @@
             lucide.createIcons();
         }
 
-        function handleLoginSubmit(event) {
+        async function handleLoginSubmit(event) {
             event.preventDefault();
             const userId = document.getElementById('loginUserSelect').value;
             const pin = document.getElementById('loginPinInput').value.trim();
             const errBox = document.getElementById('loginErrorMsg');
-            const user = findUserById(userId);
 
+            if (isSupabaseConnected) {
+                await pullAllFromSupabase();
+            }
+
+            const user = state.users.find(u => u.id === userId && u.ativo);
             if (!user || user.pin !== pin) {
                 errBox.textContent = 'Utilizador ou senha incorretos. Tente novamente.';
                 errBox.classList.remove('hidden');
@@ -1279,42 +1414,71 @@
             switchTab('dashboard');
             renderAllViews();
             setTimeout(() => checkScheduledAlerts(false), 600);
-            showToast(`Sessão iniciada como ${currentUser.name}.`);
+            showToast(`Sessão iniciada como ${currentUser.nome}.`);
         }
 
         function applyRolePermissionsUI() {
-            const isAdmin = currentUser && currentUser.role === 'ADMIN';
-            document.getElementById('sidebarUserName').textContent = currentUser.name;
-            const roleBadge = document.getElementById('sidebarRoleBadge');
-            roleBadge.textContent = isAdmin ? 'ADMIN' : 'RECEPÇÃO';
-            roleBadge.className = isAdmin
+            const isAdmin = currentUser && currentUser.perfil === 'admin';
+            document.getElementById('sidebarUserName').textContent = currentUser.nome;
+            const badge = document.getElementById('sidebarRoleBadge');
+            badge.textContent = isAdmin ? 'ADMIN' : 'RECEPÇÃO';
+            badge.className = isAdmin
                 ? 'px-2 py-0.5 rounded-lg text-[10px] font-extrabold uppercase bg-gold text-espresso shrink-0'
                 : 'px-2 py-0.5 rounded-lg text-[10px] font-extrabold uppercase bg-crimson text-white shrink-0';
 
             document.getElementById('navStatsBtn').classList.toggle('hidden', !isAdmin);
             document.getElementById('navAdminBtn').classList.toggle('hidden', !isAdmin);
             document.getElementById('generateScheduleBtn').classList.toggle('hidden', !isAdmin);
+
+            // Fecho de turno é exclusivo dos recepcionistas (Admin usa apenas Sair)
+            const sidebarCloseBtn = document.getElementById('sidebarCloseShiftBtn');
+            const headerCloseBtn = document.getElementById('headerCloseShiftBtn');
+            if (sidebarCloseBtn) sidebarCloseBtn.classList.toggle('hidden', isAdmin);
+            if (headerCloseBtn) headerCloseBtn.classList.toggle('hidden', isAdmin);
+        }
+
+        function logoutKeepShiftOpen() {
+            if (!currentUser) return;
+            const exitingName = currentUser.nome;
+            currentUser = null;
+            currentShiftStart = null;
+            populateLoginSelect();
+            document.getElementById('mainAppContainer').classList.add('hidden');
+            document.getElementById('mainAppContainer').classList.remove('flex');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            showToast(`Sessão bloqueada (${exitingName}). O seu turno continua em aberto sem perda de dados.`);
         }
 
         function getActiveShiftTotalsForUser(userId) {
-            const items = bookings.filter(b =>
-                b.createdById === userId &&
-                b.paymentStatus === 'PAID' &&
-                !b.settledInShiftLog
+            const items = state.bookings.filter(b =>
+                b.recepcionista_id === userId &&
+                !b.turno_fechado &&
+                b.status_estadia !== 'cancelado'
             );
-            let tpa = 0, cash = 0, transfer = 0;
+
+            let tpa = 0, cash = 0, transfer = 0, paidCount = 0, unpaidCount = 0, leftCount = 0;
             items.forEach(item => {
-                const amt = Number(item.totalAmount) || 0;
-                if (item.paymentMethod === 'TPA') tpa += amt;
-                else if (item.paymentMethod === 'CASH') cash += amt;
-                else if (item.paymentMethod === 'TRANSFER') transfer += amt;
+                const val = Number(item.valor_total) || 0;
+                if (item.status_pagamento === 'pago') {
+                    paidCount++;
+                    if (item.forma_pagamento === 'TPA') tpa += val;
+                    else if (item.forma_pagamento === 'Cash') cash += val;
+                    else if (item.forma_pagamento === 'Transferência') transfer += val;
+                } else {
+                    unpaidCount++;
+                }
+                if (item.status_estadia === 'deixado') leftCount++;
             });
+
             return {
                 tpa,
                 cash,
                 transfer,
                 total: tpa + cash + transfer,
-                count: items.length,
+                soldCount: items.length,
+                paidCount,
+                unpaidCount,
+                leftCount,
                 items
             };
         }
@@ -1323,10 +1487,10 @@
             if (!currentUser) return;
             const totals = getActiveShiftTotalsForUser(currentUser.id);
             document.getElementById('shiftSummaryBox').innerHTML = `
-                <div>Funcionário: <span class="text-crimson">${currentUser.name}</span></div>
-                <div>Vendas Pagas no Turno: <span>${totals.count}</span></div>
+                <div>Funcionário: <span class="text-crimson">${currentUser.nome}</span></div>
+                <div>Quartos no Turno: <span>${totals.soldCount}</span> (Pagos: ${totals.paidCount} | Por Pagar: ${totals.unpaidCount})</div>
                 <div>TPA: <span>${formatKz(totals.tpa)}</span> • Cash: <span>${formatKz(totals.cash)}</span> • Transferência: <span>${formatKz(totals.transfer)}</span></div>
-                <div class="pt-1 border-t border-gold/40 text-sm text-crimson">Total a Lançar: ${formatKz(totals.total)}</div>
+                <div class="pt-1 border-t border-gold/40 text-sm text-crimson">Total Faturado no Turno: ${formatKz(totals.total)}</div>
             `;
             document.getElementById('closeShiftModal').classList.remove('hidden');
             lucide.createIcons();
@@ -1340,49 +1504,58 @@
             if (!currentUser) return;
             const totals = getActiveShiftTotalsForUser(currentUser.id);
 
-            if (currentUser.role === 'RECEPTIONIST') {
-                closedShiftLogs.push({
-                    id: 'SHIFT-' + Date.now(),
-                    userId: currentUser.id,
-                    userName: currentUser.name,
-                    closedAt: new Date().toISOString(),
-                    tpa: totals.tpa,
-                    cash: totals.cash,
-                    transfer: totals.transfer,
-                    total: totals.total,
-                    roomsSoldCount: totals.count
-                });
+            if (currentUser.perfil === 'recepcionista') {
+                const shiftRecord = {
+                    recepcionista_id: currentUser.id,
+                    recepcionista_nome: currentUser.nome,
+                    inicio_turno: currentShiftStart || new Date().toISOString(),
+                    fim_turno: new Date().toISOString(),
+                    quartos_vendidos: totals.soldCount,
+                    quartos_pagos: totals.paidCount,
+                    quartos_por_pagar: totals.unpaidCount,
+                    quartos_deixados: totals.leftCount,
+                    total_tpa: totals.tpa,
+                    total_cash: totals.cash,
+                    total_transferencia: totals.transfer,
+                    total_faturado: totals.total
+                };
 
-                bookings.forEach(b => {
-                    if (b.createdById === currentUser.id && b.paymentStatus === 'PAID' && !b.settledInShiftLog) {
-                        b.settledInShiftLog = true;
+                if (isSupabaseConnected) {
+                    await supabaseClient.from('fechos_turno').insert([shiftRecord]);
+                    const itemIds = totals.items.map(i => i.id);
+                    if (itemIds.length) {
+                        await supabaseClient.from('reservas_vendas').update({ turno_fechado: true }).in('id', itemIds);
                     }
-                });
+                    await pullAllFromSupabase();
+                } else {
+                    state.closedShifts.unshift({ id: 'SHIFT-' + Date.now(), ...shiftRecord });
+                    state.bookings.forEach(b => {
+                        if (b.recepcionista_id === currentUser.id && !b.turno_fechado) {
+                            b.turno_fechado = true;
+                        }
+                    });
+                    saveLocalFallbackState();
+                }
             }
 
-            await persistSystemState(false);
             closeCloseShiftModal();
-
             currentUser = null;
             currentShiftStart = null;
             populateLoginSelect();
             document.getElementById('mainAppContainer').classList.add('hidden');
             document.getElementById('mainAppContainer').classList.remove('flex');
             document.getElementById('loginScreen').classList.remove('hidden');
-            showToast('Turno fechado e perfil zerado. Aguardando próximo acesso.');
+            showToast('Turno fechado, estatísticas atualizadas e perfil zerado.');
         }
 
         // ==================== NAVEGAÇÃO & RELÓGIO ====================
         function updateClock() {
-            const now = new Date();
             const el = document.getElementById('sidebarClock');
-            if (el) {
-                el.textContent = now.toLocaleTimeString('pt-PT', { hour12: false });
-            }
+            if (el) el.textContent = new Date().toLocaleTimeString('pt-PT', { hour12: false });
         }
 
         function switchTab(tabName) {
-            if ((tabName === 'statistics' || tabName === 'admin') && (!currentUser || currentUser.role !== 'ADMIN')) {
+            if ((tabName === 'statistics' || tabName === 'admin') && (!currentUser || currentUser.perfil !== 'admin')) {
                 showToast('Acesso restrito ao Administrador.');
                 return;
             }
@@ -1409,63 +1582,68 @@
             renderOperationsTable();
             renderHousekeepingList();
             renderScheduleCalendar();
-            if (currentUser.role === 'ADMIN') {
+            if (currentUser.perfil === 'admin') {
                 renderStatisticsTab();
                 renderAdminTab();
             }
             lucide.createIcons();
         }
 
-        // ==================== ESTADO DOS QUARTOS & BLOQUEIO DE DUPLICIDADE ====================
+        // ==================== REGRAS DE QUARTOS & BLOQUEIO DE DUPLICIDADE ====================
         function getRoomCurrentStatus(roomNumber) {
-            const pendingCleaning = housekeepingQueue.find(h => h.roomNumber === roomNumber && h.status === 'NEEDS_CLEANING');
-            if (pendingCleaning) {
-                return { state: 'LEFT', label: 'Deixado / Limpeza', record: null, cleaning: pendingCleaning };
+            const roomObj = state.rooms.find(r => r.numero === roomNumber);
+            if (roomObj && roomObj.estado_limpeza === 'arrumar') {
+                return { state: 'LEFT', label: 'Deixado / Arrumar', record: null, roomObj };
             }
 
-            const occupied = bookings.find(b => b.roomNumber === roomNumber && b.status === 'OCCUPIED');
+            const occupied = state.bookings.find(b => b.quarto_numero === roomNumber && b.status_estadia === 'ocupado');
             if (occupied) {
-                return { state: 'OCCUPIED', label: 'Vendido / Ocupado', record: occupied, cleaning: null };
+                return { state: 'OCCUPIED', label: 'Vendido / Ocupado', record: occupied, roomObj };
             }
 
-            const reserved = bookings.find(b => b.roomNumber === roomNumber && b.status === 'RESERVED');
+            const reserved = state.bookings.find(b => b.quarto_numero === roomNumber && b.status_estadia === 'reservado');
             if (reserved) {
-                return { state: 'RESERVED', label: 'Reservado', record: reserved, cleaning: null };
+                return { state: 'RESERVED', label: 'Reservado', record: reserved, roomObj };
             }
 
-            return { state: 'FREE', label: 'Livre', record: null, cleaning: null };
+            return { state: 'FREE', label: 'Livre', record: null, roomObj };
         }
 
-        function checkRoomConflict(roomNumber, checkInDate, checkOutDate) {
-            const roomStatus = getRoomCurrentStatus(roomNumber);
+        function checkRoomConflict(roomNumber, checkInIso, checkOutIso) {
+            const status = getRoomCurrentStatus(roomNumber);
 
-            if (roomStatus.state === 'OCCUPIED' && roomStatus.record) {
+            if (status.state === 'OCCUPIED' && status.record) {
                 return {
                     blocked: true,
-                    reason: `O Quarto ${roomNumber} encontra-se atualmente VENDIDO / OCUPADO e não pode ser vendido ou reservado para outro cliente.`,
-                    details: `Hóspede Atual: ${roomStatus.record.guestName} (${roomStatus.record.guestPhone}) • Estadia: ${roomStatus.record.checkInDate} até ${roomStatus.record.checkOutDate}`
+                    reason: `O Quarto ${roomNumber} já está VENDIDO / OCUPADO e não pode ser vendido ou reservado para outro cliente.`,
+                    details: `Hóspede Atual: ${status.record.hospede_nome} (${status.record.hospede_telefone}) • Saída prevista: ${formatDateShort(status.record.data_checkout)} às 12:00`
                 };
             }
 
-            if (roomStatus.state === 'LEFT') {
+            if (status.state === 'LEFT') {
                 return {
                     blocked: true,
-                    reason: `O Quarto ${roomNumber} foi recentemente DEIXADO (check-out concluído) e aguarda arrumação das camareiras antes de nova venda ou reserva.`,
-                    details: `Último hóspede: ${roomStatus.cleaning.lastGuestName} • Saída às ${formatTimeOnly(roomStatus.cleaning.leftAt)}`
+                    reason: `O Quarto ${roomNumber} foi recentemente DEIXADO e aguarda arrumação das camareiras antes de nova venda ou reserva.`,
+                    details: `Último hóspede: ${status.roomObj.ultimo_hospede || '—'} • Consulte a aba Camareiras.`
                 };
             }
 
-            const overlapping = bookings.find(b => {
-                if (b.roomNumber !== roomNumber) return false;
-                if (b.status !== 'RESERVED' && b.status !== 'OCCUPIED') return false;
-                return (checkInDate < b.checkOutDate) && (checkOutDate > b.checkInDate);
+            const newStart = new Date(checkInIso).getTime();
+            const newEnd = new Date(checkOutIso).getTime();
+
+            const overlapping = state.bookings.find(b => {
+                if (b.quarto_numero !== roomNumber) return false;
+                if (b.status_estadia !== 'reservado' && b.status_estadia !== 'ocupado') return false;
+                const bStart = new Date(b.data_checkin).getTime();
+                const bEnd = new Date(b.data_checkout).getTime();
+                return (newStart < bEnd) && (newEnd > bStart);
             });
 
             if (overlapping) {
                 return {
                     blocked: true,
-                    reason: `O Quarto ${roomNumber} já possui uma ${overlapping.mode === 'RESERVATION' ? 'RESERVA' : 'VENDA'} no período selecionado (${checkInDate} a ${checkOutDate}).`,
-                    details: `Cliente: ${overlapping.guestName} (${overlapping.guestPhone}) • Período ocupante: ${overlapping.checkInDate} até ${overlapping.checkOutDate}`
+                    reason: `O Quarto ${roomNumber} já possui uma ${overlapping.tipo_operacao === 'reserva' ? 'RESERVA' : 'VENDA'} no período selecionado.`,
+                    details: `Cliente: ${overlapping.hospede_nome} (${overlapping.hospede_telefone}) • Período: ${formatDateShort(overlapping.data_checkin)} até ${formatDateShort(overlapping.data_checkout)}`
                 };
             }
 
@@ -1486,15 +1664,15 @@
         // ==================== MODAL DE VENDA / RESERVA ====================
         function populateBookingRoomSelect() {
             const select = document.getElementById('bookingRoomSelect');
-            select.innerHTML = ROOMS_CATALOG.map(r => {
-                const rateText = r.flexibleBeds
-                    ? `${formatKz(r.rate)} (1 cama) / ${formatKz(r.rateTwoBeds)} (2 camas)`
-                    : `${formatKz(r.rate)} / diária`;
-                return `<option value="${r.number}">Quarto ${r.number} (${r.floor}) — ${rateText}</option>`;
+            select.innerHTML = state.rooms.map(r => {
+                const rateText = r.preco_duas_camas
+                    ? `${formatKz(r.preco_diaria)} (1 cama) / ${formatKz(r.preco_duas_camas)} (2 camas)`
+                    : `${formatKz(r.preco_diaria)} / diária`;
+                return `<option value="${r.numero}">Quarto ${r.numero} (${r.andar}) — ${rateText}</option>`;
             }).join('');
         }
 
-        function openBookingModal(mode = 'WALKIN', preselectedRoom = null) {
+        function openBookingModal(mode = 'venda', preselectedRoom = null) {
             const todayStr = toLocalDateInputValue(new Date());
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
@@ -1502,7 +1680,7 @@
 
             document.getElementById('bookingModeSelect').value = mode;
             document.getElementById('bookingModalTitle').textContent =
-                mode === 'WALKIN' ? 'Venda de Quarto (Entrada Imediata)' : 'Nova Reserva de Quarto';
+                mode === 'venda' ? 'Venda de Quarto (Entrada Imediata)' : 'Nova Reserva de Quarto';
 
             if (preselectedRoom) {
                 document.getElementById('bookingRoomSelect').value = preselectedRoom;
@@ -1513,7 +1691,7 @@
             document.getElementById('checkInDateInput').value = todayStr;
             document.getElementById('checkOutDateInput').value = tomorrowStr;
             document.getElementById('paymentMethodSelect').value = 'TPA';
-            document.getElementById('paymentStatusSelect').value = mode === 'WALKIN' ? 'PAID' : 'UNPAID';
+            document.getElementById('paymentStatusSelect').value = mode === 'venda' ? 'pago' : 'por_pagar';
 
             onRoomSelectionChange();
             document.getElementById('bookingModal').classList.remove('hidden');
@@ -1526,9 +1704,9 @@
 
         function onRoomSelectionChange() {
             const roomNum = document.getElementById('bookingRoomSelect').value;
-            const roomObj = ROOMS_CATALOG.find(r => r.number === roomNum);
+            const roomObj = state.rooms.find(r => r.numero === roomNum);
             const bedBox = document.getElementById('room002BedOptionBox');
-            if (roomObj && roomObj.flexibleBeds) {
+            if (roomObj && roomObj.preco_duas_camas) {
                 bedBox.classList.remove('hidden');
             } else {
                 bedBox.classList.add('hidden');
@@ -1545,13 +1723,13 @@
         }
 
         function getRoomDailyRate(roomNum) {
-            const roomObj = ROOMS_CATALOG.find(r => r.number === roomNum);
+            const roomObj = state.rooms.find(r => r.numero === roomNum);
             if (!roomObj) return 25000;
-            if (roomObj.flexibleBeds) {
+            if (roomObj.preco_duas_camas) {
                 const bedType = document.getElementById('room002BedType').value;
-                return bedType === '2_BEDS' ? roomObj.rateTwoBeds : roomObj.rate;
+                return bedType === '2 Camas' ? Number(roomObj.preco_duas_camas) : Number(roomObj.preco_diaria);
             }
-            return roomObj.rate;
+            return Number(roomObj.preco_diaria);
         }
 
         function updateBookingPricePreview() {
@@ -1571,138 +1749,211 @@
             event.preventDefault();
             if (!currentUser) return;
 
-            const mode = document.getElementById('bookingModeSelect').value;
-            const roomNumber = document.getElementById('bookingRoomSelect').value;
-            const guestName = document.getElementById('guestNameInput').value.trim();
-            const guestPhone = document.getElementById('guestPhoneInput').value.trim();
+            const tipo_operacao = document.getElementById('bookingModeSelect').value;
+            const quarto_numero = document.getElementById('bookingRoomSelect').value;
+            const hospede_nome = document.getElementById('guestNameInput').value.trim();
+            const hospede_telefone = document.getElementById('guestPhoneInput').value.trim();
             const checkInDate = document.getElementById('checkInDateInput').value;
             const checkOutDate = document.getElementById('checkOutDateInput').value;
-            const paymentMethod = document.getElementById('paymentMethodSelect').value;
-            const paymentStatus = document.getElementById('paymentStatusSelect').value;
+            const forma_pagamento = document.getElementById('paymentMethodSelect').value;
+            const status_pagamento = document.getElementById('paymentStatusSelect').value;
 
             if (checkOutDate <= checkInDate) {
                 showToast('A data de check-out deve ser posterior à data de check-in.');
                 return;
             }
 
-            // Regra 1: Impedir venda ou reserva de quartos já vendidos ou reservados
-            const conflict = checkRoomConflict(roomNumber, checkInDate, checkOutDate);
+            const data_checkin = `${checkInDate}T${HOTEL.checkInTime}:00`;
+            const data_checkout = `${checkOutDate}T${HOTEL.checkOutTime}:00`;
+
+            // Regra 1: Bloqueio de quartos vendidos/reservados com caixa de diálogo explicativa
+            const conflict = checkRoomConflict(quarto_numero, data_checkin, data_checkout);
             if (conflict.blocked) {
                 showConflictDialog(conflict);
                 return;
             }
 
-            const nights = calculateNights(checkInDate, checkOutDate);
-            const dailyRate = getRoomDailyRate(roomNumber);
-            const totalAmount = nights * dailyRate;
+            const roomObj = state.rooms.find(r => r.numero === quarto_numero);
+            const configuracao_camas = (roomObj && roomObj.preco_duas_camas)
+                ? document.getElementById('room002BedType').value
+                : '1 Cama';
 
-            const newRecord = {
-                id: 'OP-' + Date.now(),
-                mode,
-                roomNumber,
-                guestName,
-                guestPhone,
-                checkInDate,
-                checkOutDate,
-                checkInTimestamp: `${checkInDate}T${HOTEL.checkInTime}:00`,
-                nights,
-                dailyRate,
-                totalAmount,
-                paymentMethod,
-                paymentStatus,
-                status: mode === 'WALKIN' ? 'OCCUPIED' : 'RESERVED',
-                createdById: currentUser.id,
-                createdByName: currentUser.name,
-                createdAt: new Date().toISOString(),
-                acknowledgedMilestones: []
+            const noites = calculateNights(checkInDate, checkOutDate);
+            const valor_diaria = getRoomDailyRate(quarto_numero);
+            const valor_total = noites * valor_diaria;
+
+            const payload = {
+                quarto_numero,
+                hospede_nome,
+                hospede_telefone,
+                configuracao_camas,
+                tipo_operacao,
+                status_estadia: tipo_operacao === 'venda' ? 'ocupado' : 'reservado',
+                data_checkin,
+                data_checkout,
+                noites,
+                valor_diaria,
+                valor_total,
+                status_pagamento,
+                forma_pagamento,
+                recepcionista_id: currentUser.id,
+                recepcionista_nome: currentUser.nome,
+                turno_fechado: false,
+                alertas_confirmados: []
             };
 
-            bookings.unshift(newRecord);
-            await persistSystemState(true);
+            if (isSupabaseConnected) {
+                const { error } = await supabaseClient.from('reservas_vendas').insert([payload]);
+                if (error) {
+                    if (error.code === '23P01' || (error.message && error.message.includes('impedir_overbooking_quarto'))) {
+                        showConflictDialog({
+                            blocked: true,
+                            reason: `O Quarto ${quarto_numero} acabou de ser vendido ou reservado por outro posto de recepção para estas datas.`,
+                            details: 'Atualize o mapa de quartos para verificar a disponibilidade atual.'
+                        });
+                    } else {
+                        showToast('Erro ao gravar no Supabase: ' + error.message);
+                    }
+                    return;
+                }
+                await pullAllFromSupabase();
+            } else {
+                state.bookings.unshift({
+                    id: 'OP-' + Date.now(),
+                    criado_em: new Date().toISOString(),
+                    ...payload
+                });
+                saveLocalFallbackState();
+            }
+
             closeBookingModal();
-            showToast(`${mode === 'WALKIN' ? 'Venda' : 'Reserva'} registada para o Quarto ${roomNumber}.`);
+            renderAllViews();
+            showToast(`${tipo_operacao === 'venda' ? 'Venda' : 'Reserva'} registada no Quarto ${quarto_numero}.`);
         }
 
-        // ==================== CHECK-IN DE RESERVA, PAGAMENTO & DEIXAR QUARTO ====================
+        // ==================== CHECK-IN, PAGAMENTO, DEIXAR QUARTO & CAMAREIRAS ====================
         async function doCheckInReservation(recordId) {
-            const rec = bookings.find(b => b.id === recordId);
+            const rec = state.bookings.find(b => b.id === recordId);
             if (!rec) return;
 
-            const pendingCleaning = housekeepingQueue.find(h => h.roomNumber === rec.roomNumber && h.status === 'NEEDS_CLEANING');
-            if (pendingCleaning) {
+            const roomObj = state.rooms.find(r => r.numero === rec.quarto_numero);
+            if (roomObj && roomObj.estado_limpeza === 'arrumar') {
                 showConflictDialog({
                     blocked: true,
-                    reason: `O Quarto ${rec.roomNumber} encontra-se em arrumação após saída anterior e ainda não foi libertado.`,
-                    details: `Consulte a aba Camareiras para concluir a limpeza do Quarto ${rec.roomNumber}.`
+                    reason: `O Quarto ${rec.quarto_numero} ainda está na lista de arrumação das camareiras.`,
+                    details: `Marque o Quarto ${rec.quarto_numero} como arrumado na aba Camareiras antes de efetuar o check-in.`
                 });
                 return;
             }
 
-            rec.status = 'OCCUPIED';
-            rec.checkedInAt = new Date().toISOString();
-            await persistSystemState(true);
-            showToast(`Check-in realizado no Quarto ${rec.roomNumber} (${rec.guestName}).`);
+            if (isSupabaseConnected) {
+                const { error } = await supabaseClient
+                    .from('reservas_vendas')
+                    .update({ status_estadia: 'ocupado' })
+                    .eq('id', recordId);
+                if (error) { showToast('Erro: ' + error.message); return; }
+                await pullAllFromSupabase();
+            } else {
+                rec.status_estadia = 'ocupado';
+                saveLocalFallbackState();
+            }
+
+            renderAllViews();
+            showToast(`Check-in concluído no Quarto ${rec.quarto_numero}.`);
         }
 
         async function markBookingAsPaid(recordId) {
-            const rec = bookings.find(b => b.id === recordId);
+            const rec = state.bookings.find(b => b.id === recordId);
             if (!rec) return;
-            rec.paymentStatus = 'PAID';
-            rec.paidAt = new Date().toISOString();
-            if (currentUser) {
-                rec.createdById = currentUser.id;
-                rec.createdByName = currentUser.name;
+
+            const updates = {
+                status_pagamento: 'pago',
+                recepcionista_id: currentUser ? currentUser.id : rec.recepcionista_id,
+                recepcionista_nome: currentUser ? currentUser.nome : rec.recepcionista_nome
+            };
+
+            if (isSupabaseConnected) {
+                const { error } = await supabaseClient
+                    .from('reservas_vendas')
+                    .update(updates)
+                    .eq('id', recordId);
+                if (error) { showToast('Erro: ' + error.message); return; }
+                await pullAllFromSupabase();
+            } else {
+                Object.assign(rec, updates);
+                saveLocalFallbackState();
             }
-            await persistSystemState(true);
-            showToast(`Pagamento confirmado para o Quarto ${rec.roomNumber} (${formatKz(rec.totalAmount)}).`);
+
+            renderAllViews();
+            showToast(`Pagamento liquidado para o Quarto ${rec.quarto_numero}.`);
         }
 
         // Regra 2: Todo quarto vendido e deixado vai para a zona de consulta das camareiras
         async function leaveRoomForHousekeeping(recordId) {
-            const rec = bookings.find(b => b.id === recordId);
+            const rec = state.bookings.find(b => b.id === recordId);
             if (!rec) return;
 
-            rec.status = 'LEFT';
-            rec.leftAt = new Date().toISOString();
+            if (isSupabaseConnected) {
+                // O trigger trg_estado_quarto_checkout no Supabase muda automaticamente o quarto para 'arrumar'
+                const { error } = await supabaseClient
+                    .from('reservas_vendas')
+                    .update({ status_estadia: 'deixado' })
+                    .eq('id', recordId);
+                if (error) { showToast('Erro: ' + error.message); return; }
+                await pullAllFromSupabase();
+            } else {
+                rec.status_estadia = 'deixado';
+                const roomObj = state.rooms.find(r => r.numero === rec.quarto_numero);
+                if (roomObj) {
+                    roomObj.estado_limpeza = 'arrumar';
+                    roomObj.ultimo_hospede = rec.hospede_nome;
+                    roomObj.hora_saida = new Date().toISOString();
+                }
+                saveLocalFallbackState();
+            }
 
-            housekeepingQueue.unshift({
-                id: 'HK-' + Date.now(),
-                roomNumber: rec.roomNumber,
-                lastGuestName: rec.guestName,
-                lastGuestPhone: rec.guestPhone,
-                leftAt: rec.leftAt,
-                recordedBy: currentUser ? currentUser.name : 'Recepção',
-                status: 'NEEDS_CLEANING',
-                cleanedAt: null
-            });
-
-            await persistSystemState(true);
-            showToast(`Quarto ${rec.roomNumber} marcado como Deixado e enviado para consulta das camareiras.`);
+            renderAllViews();
+            showToast(`Quarto ${rec.quarto_numero} deixado e enviado para consulta das camareiras.`);
         }
 
-        async function markRoomCleaned(hkId) {
-            const item = housekeepingQueue.find(h => h.id === hkId);
-            if (!item) return;
-            item.status = 'CLEANED';
-            item.cleanedAt = new Date().toISOString();
-            await persistSystemState(true);
-            showToast(`Quarto ${item.roomNumber} marcado como arrumado e disponível.`);
+        async function markRoomCleaned(roomNumber) {
+            if (isSupabaseConnected) {
+                const { error } = await supabaseClient
+                    .from('quartos')
+                    .update({
+                        estado_limpeza: 'limpo',
+                        ultimo_hospede: null,
+                        hora_saida: null,
+                        atualizado_em: new Date().toISOString()
+                    })
+                    .eq('numero', roomNumber);
+                if (error) { showToast('Erro: ' + error.message); return; }
+                await pullAllFromSupabase();
+            } else {
+                const roomObj = state.rooms.find(r => r.numero === roomNumber);
+                if (roomObj) {
+                    roomObj.estado_limpeza = 'limpo';
+                    roomObj.ultimo_hospede = null;
+                    roomObj.hora_saida = null;
+                }
+                saveLocalFallbackState();
+            }
+
+            renderAllViews();
+            showToast(`Quarto ${roomNumber} marcado como arrumado e disponível.`);
         }
 
         // ==================== ALERTAS PROGRESSIVOS (48h, 24h, 12h, 6h, 3h, 2h, 1h30) ====================
         function getDueMilestoneForBooking(booking) {
-            if (!booking || booking.status !== 'RESERVED') return null;
-            const checkInMs = new Date(booking.checkInTimestamp || `${booking.checkInDate}T14:00:00`).getTime();
-            const nowMs = Date.now();
-            const minutesUntilCheckIn = (checkInMs - nowMs) / (1000 * 60);
+            if (!booking || booking.status_estadia !== 'reservado') return null;
+            const checkInMs = new Date(booking.data_checkin).getTime();
+            const minutesUntil = (checkInMs - Date.now()) / (1000 * 60);
+            if (minutesUntil > 48 * 60) return null;
 
-            if (minutesUntilCheckIn > 48 * 60) return null;
-
-            const ackSet = new Set(booking.acknowledgedMilestones || []);
-            // Ordena do marco mais próximo para o mais distante
+            const ackSet = new Set(booking.alertas_confirmados || []);
             const sorted = [...ALERT_MILESTONES].sort((a, b) => a.minutes - b.minutes);
             for (const m of sorted) {
-                if (minutesUntilCheckIn <= m.minutes && !ackSet.has(m.label)) {
+                if (minutesUntil <= m.minutes && !ackSet.has(m.label)) {
                     return m;
                 }
             }
@@ -1711,13 +1962,10 @@
 
         function checkScheduledAlerts(forceOpenFirst = false) {
             if (!currentUser) return;
-
             const dueList = [];
-            bookings.forEach(b => {
-                const milestone = getDueMilestoneForBooking(b);
-                if (milestone) {
-                    dueList.push({ booking: b, milestone });
-                }
+            state.bookings.forEach(b => {
+                const m = getDueMilestoneForBooking(b);
+                if (m) dueList.push({ booking: b, milestone: m });
             });
 
             renderDashboardAlerts(dueList);
@@ -1726,9 +1974,8 @@
             if (!modalHidden) return;
 
             const candidate = dueList.find(item => {
-                const snoozeKey = `${item.booking.id}_${item.milestone.label}`;
-                const snoozedUntil = snoozedAlerts[snoozeKey] || 0;
-                return forceOpenFirst || Date.now() >= snoozedUntil;
+                const key = `${item.booking.id}_${item.milestone.label}`;
+                return forceOpenFirst || Date.now() >= (snoozedAlerts[key] || 0);
             });
 
             if (candidate) {
@@ -1738,12 +1985,12 @@
 
         function openAlertPopup(booking, milestone) {
             activeAlertItem = { booking, milestone };
-            document.getElementById('alertPopupTitle').textContent = `Alerta de Reserva — Quarto ${booking.roomNumber}`;
-            document.getElementById('alertPopupMilestoneBadge').textContent = milestone.label;
-            document.getElementById('alertPopupRoomGuest').textContent = `Quarto ${booking.roomNumber} • Hóspede: ${booking.guestName}`;
-            document.getElementById('alertPopupPhone').textContent = `Telefone: ${booking.guestPhone}`;
-            document.getElementById('alertPopupDates').textContent = `Check-in: ${booking.checkInDate} às ${HOTEL.checkInTime} | Check-out: ${booking.checkOutDate} às ${HOTEL.checkOutTime}`;
-            document.getElementById('alertPopupPayment').textContent = `Valor: ${formatKz(booking.totalAmount)} (${booking.paymentMethod} • ${booking.paymentStatus === 'PAID' ? 'Pago' : 'Por Pagar'})`;
+            document.getElementById('alertPopupTitle').textContent = `Alerta de Reserva — Quarto ${booking.quarto_numero}`;
+            document.getElementById('alertPopupMilestoneBadge').textContent = milestone.text;
+            document.getElementById('alertPopupRoomGuest').textContent = `Quarto ${booking.quarto_numero} • Hóspede: ${booking.hospede_nome}`;
+            document.getElementById('alertPopupPhone').textContent = `Telefone: ${booking.hospede_telefone}`;
+            document.getElementById('alertPopupDates').textContent = `Check-in: ${formatDateTime(booking.data_checkin)} | Check-out: ${formatDateTime(booking.data_checkout)}`;
+            document.getElementById('alertPopupPayment').textContent = `Total: ${formatKz(booking.valor_total)} (${booking.forma_pagamento || '—'} • ${booking.status_pagamento === 'pago' ? 'Pago' : 'Por Pagar'})`;
 
             document.getElementById('alertPopupModal').classList.remove('hidden');
             playAlertChime();
@@ -1761,16 +2008,23 @@
 
         async function acknowledgeCurrentAlert() {
             if (!activeAlertItem) return;
-            const rec = bookings.find(b => b.id === activeAlertItem.booking.id);
+            const rec = state.bookings.find(b => b.id === activeAlertItem.booking.id);
             if (rec) {
-                rec.acknowledgedMilestones = rec.acknowledgedMilestones || [];
-                if (!rec.acknowledgedMilestones.includes(activeAlertItem.milestone.label)) {
-                    rec.acknowledgedMilestones.push(activeAlertItem.milestone.label);
+                const updatedList = Array.from(new Set([...(rec.alertas_confirmados || []), activeAlertItem.milestone.label]));
+                if (isSupabaseConnected) {
+                    await supabaseClient
+                        .from('reservas_vendas')
+                        .update({ alertas_confirmados: updatedList })
+                        .eq('id', rec.id);
+                    await pullAllFromSupabase();
+                } else {
+                    rec.alertas_confirmados = updatedList;
+                    saveLocalFallbackState();
                 }
             }
             activeAlertItem = null;
             document.getElementById('alertPopupModal').classList.add('hidden');
-            await persistSystemState(true);
+            renderAllViews();
             showToast('Alerta confirmado pela recepção.');
         }
 
@@ -1791,8 +2045,7 @@
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return;
                 const ctx = new AudioCtx();
-                const notes = [880, 1174.66, 880];
-                notes.forEach((freq, idx) => {
+                [880, 1174.66, 880].forEach((freq, idx) => {
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
                     osc.type = 'triangle';
@@ -1804,17 +2057,15 @@
                     osc.start(ctx.currentTime + idx * 0.16);
                     osc.stop(ctx.currentTime + idx * 0.16 + 0.15);
                 });
-            } catch (err) {
-                console.warn('Áudio indisponível:', err);
-            }
+            } catch (e) {}
         }
 
         // ==================== RENDERIZAÇÃO DAS TELAS ====================
         function renderHeaderAndSummary() {
-            const paidCount = bookings.filter(b => b.paymentStatus === 'PAID').length;
-            const unpaidCount = bookings.filter(b => b.paymentStatus === 'UNPAID' && b.status !== 'LEFT').length;
-            const leftCount = bookings.filter(b => b.status === 'LEFT').length;
-            const occupiedCount = bookings.filter(b => b.status === 'OCCUPIED').length;
+            const paidCount = state.bookings.filter(b => b.status_pagamento === 'pago' && b.status_estadia !== 'cancelado').length;
+            const unpaidCount = state.bookings.filter(b => b.status_pagamento === 'por_pagar' && b.status_estadia !== 'deixado' && b.status_estadia !== 'cancelado').length;
+            const leftCount = state.bookings.filter(b => b.status_estadia === 'deixado').length;
+            const occupiedCount = state.bookings.filter(b => b.status_estadia === 'ocupado').length;
 
             const shiftTotals = currentUser
                 ? getActiveShiftTotalsForUser(currentUser.id)
@@ -1837,14 +2088,14 @@
             document.getElementById('turnoTotalCash').textContent = formatKz(shiftTotals.cash);
             document.getElementById('turnoTotalTransfer').textContent = formatKz(shiftTotals.transfer);
 
-            const pendingCleanCount = housekeepingQueue.filter(h => h.status === 'NEEDS_CLEANING').length;
+            const roomsToCleanCount = state.rooms.filter(r => r.estado_limpeza === 'arrumar').length;
             const hkBadge = document.getElementById('navHousekeepingBadge');
-            hkBadge.textContent = pendingCleanCount;
-            hkBadge.classList.toggle('hidden', pendingCleanCount === 0);
+            hkBadge.textContent = roomsToCleanCount;
+            hkBadge.classList.toggle('hidden', roomsToCleanCount === 0);
         }
 
         function renderDashboardAlerts(precomputedDue = null) {
-            const dueList = precomputedDue || bookings
+            const dueList = precomputedDue || state.bookings
                 .map(b => ({ booking: b, milestone: getDueMilestoneForBooking(b) }))
                 .filter(x => x.milestone !== null);
 
@@ -1853,49 +2104,47 @@
             navBadge.classList.toggle('hidden', dueList.length === 0);
 
             const bannerText = document.getElementById('alertBannerText');
-            if (dueList.length > 0) {
-                bannerText.textContent = `Atenção: existem ${dueList.length} reserva(s) a atingir o marco de antecedência (48h a 1h30).`;
-            } else {
-                bannerText.textContent = 'Nenhuma reserva pendente de confirmação imediata neste momento.';
-            }
+            bannerText.textContent = dueList.length > 0
+                ? `Atenção: existem ${dueList.length} reserva(s) no marco de antecedência (48h a 1h30) aguardando confirmação.`
+                : 'Todas as reservas ativas estão monitorizadas e em dia.';
 
-            const activeReservations = bookings.filter(b => b.status === 'RESERVED');
+            const activeRes = state.bookings.filter(b => b.status_estadia === 'reservado');
             const container = document.getElementById('activeAlertsContainer');
 
-            if (!activeReservations.length) {
-                container.innerHTML = `<div class="p-4 rounded-xl bg-ivory text-espresso/65 text-xs font-medium">Nenhuma reserva ativa registada.</div>`;
+            if (!activeRes.length) {
+                container.innerHTML = `<div class="p-4 rounded-xl bg-ivory text-espresso/65 text-xs font-medium">Nenhuma reserva ativa registada no momento.</div>`;
                 return;
             }
 
-            container.innerHTML = activeReservations.map(res => {
+            container.innerHTML = activeRes.map(res => {
                 const due = getDueMilestoneForBooking(res);
-                const acks = res.acknowledgedMilestones || [];
+                const acks = res.alertas_confirmados || [];
                 return `
                     <div class="p-3.5 rounded-2xl border ${due ? 'border-crimson bg-red-50/60' : 'border-gold/50 bg-ivory-light'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="space-y-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-2.5 py-0.5 rounded-lg crimson-gradient text-white text-[11px] font-extrabold">Quarto ${res.roomNumber}</span>
-                                <span class="font-extrabold text-xs text-espresso">${res.guestName}</span>
-                                <span class="text-xs font-semibold text-espresso/75">• Tel: ${res.guestPhone}</span>
+                                <span class="px-2.5 py-0.5 rounded-lg crimson-gradient text-white text-[11px] font-extrabold">Quarto ${res.quarto_numero}</span>
+                                <span class="font-extrabold text-xs text-espresso">${res.hospede_nome}</span>
+                                <span class="text-xs font-semibold text-espresso/75">• Tel: ${res.hospede_telefone}</span>
                             </div>
                             <div class="text-[11px] text-espresso/75">
-                                Check-in: <strong>${res.checkInDate} (14:00)</strong> • Check-out: <strong>${res.checkOutDate} (12:00)</strong> • ${formatKz(res.totalAmount)} (${res.paymentStatus === 'PAID' ? 'Pago' : 'Por Pagar'})
+                                Check-in: <strong>${formatDateShort(res.data_checkin)} (14:00)</strong> • Check-out: <strong>${formatDateShort(res.data_checkout)} (12:00)</strong> • ${formatKz(res.valor_total)} (${res.status_pagamento === 'pago' ? 'Pago' : 'Por Pagar'})
                             </div>
                             <div class="flex flex-wrap gap-1 pt-1">
                                 ${ALERT_MILESTONES.map(m => {
                                     const done = acks.includes(m.label);
-                                    const isCurrent = due && due.label === m.label;
+                                    const isCurr = due && due.label === m.label;
                                     const cls = done
                                         ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                                        : isCurrent
+                                        : isCurr
                                             ? 'bg-crimson text-white border-crimson'
                                             : 'bg-white text-espresso/60 border-gold/40';
-                                    return `<span class="px-2 py-0.5 rounded text-[10px] font-bold border ${cls}">${m.label}</span>`;
+                                    return `<span class="px-2 py-0.5 rounded text-[10px] font-bold border ${cls}">${m.text}</span>`;
                                 }).join('')}
                             </div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            ${due ? `<button type="button" onclick="openAlertPopup(bookings.find(x=>x.id==='${res.id}'), {label:'${due.label}',minutes:${due.minutes}})" class="px-3 py-2 rounded-xl crimson-gradient text-white text-xs font-bold cursor-pointer">Confirmar Alerta</button>` : ''}
+                            ${due ? `<button type="button" onclick="openAlertPopup(state.bookings.find(x=>x.id==='${res.id}'), {label:'${due.label}',text:'${due.text}',minutes:${due.minutes}})" class="px-3 py-2 rounded-xl crimson-gradient text-white text-xs font-bold cursor-pointer">Confirmar Alerta</button>` : ''}
                             <button type="button" onclick="doCheckInReservation('${res.id}')" class="px-3 py-2 rounded-xl gold-gradient text-espresso text-xs font-bold cursor-pointer">
                                 Fazer Check-in
                             </button>
@@ -1907,22 +2156,22 @@
 
         function renderRoomsMap() {
             const query = (document.getElementById('globalSearchInput').value || '').trim().toLowerCase();
-            const floors = ['Rés-do-Chão', '1º Andar', '2º Andar'];
+            const floors = ['Rés-do-chão', '1º Andar', '2º Andar'];
             const container = document.getElementById('roomsGridContainer');
 
             container.innerHTML = floors.map(floorName => {
-                const floorRooms = ROOMS_CATALOG.filter(r => r.floor === floorName);
+                const floorRooms = state.rooms.filter(r => r.andar === floorName);
                 return `
                     <div class="space-y-2.5">
                         <h3 class="font-bold text-sm uppercase tracking-wider text-crimson">${floorName}</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                             ${floorRooms.map(room => {
-                                const info = getRoomCurrentStatus(room.number);
+                                const info = getRoomCurrentStatus(room.numero);
                                 const matchesSearch = !query ||
-                                    room.number.toLowerCase().includes(query) ||
+                                    room.numero.toLowerCase().includes(query) ||
                                     (info.record && (
-                                        info.record.guestName.toLowerCase().includes(query) ||
-                                        info.record.guestPhone.toLowerCase().includes(query)
+                                        info.record.hospede_nome.toLowerCase().includes(query) ||
+                                        info.record.hospede_telefone.toLowerCase().includes(query)
                                     ));
 
                                 const badgeStyle =
@@ -1931,36 +2180,36 @@
                                     info.state === 'RESERVED' ? 'bg-amber-100 text-amber-900' :
                                     'bg-purple-100 text-purple-900';
 
-                                const tariffText = room.flexibleBeds
-                                    ? `${formatKz(room.rate)} (1 cama) / ${formatKz(room.rateTwoBeds)} (2 camas)`
-                                    : `${formatKz(room.rate)} / diária`;
+                                const tariffText = room.preco_duas_camas
+                                    ? `${formatKz(room.preco_diaria)} (1 cama) / ${formatKz(room.preco_duas_camas)} (2 camas)`
+                                    : `${formatKz(room.preco_diaria)} / diária`;
 
                                 return `
                                     <div class="p-4 rounded-2xl bg-white border ${matchesSearch ? 'border-gold' : 'border-gold/30 opacity-45'} flex flex-col justify-between gap-3">
                                         <div>
                                             <div class="flex items-center justify-between gap-2">
-                                                <span class="font-display font-extrabold text-lg text-espresso">Quarto ${room.number}</span>
+                                                <span class="font-display font-extrabold text-lg text-espresso">Quarto ${room.numero}</span>
                                                 <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold ${badgeStyle}">${info.label}</span>
                                             </div>
                                             <div class="text-[11px] font-semibold text-espresso/70 mt-1">${tariffText}</div>
                                             ${info.record ? `
                                                 <div class="mt-2 p-2 rounded-xl bg-ivory text-[11px] space-y-0.5">
-                                                    <div class="font-bold text-espresso">${info.record.guestName}</div>
-                                                    <div class="text-espresso/75">Tel: ${info.record.guestPhone}</div>
-                                                    <div class="text-espresso/70">Saída: ${info.record.checkOutDate} (12:00)</div>
+                                                    <div class="font-bold text-espresso">${info.record.hospede_nome}</div>
+                                                    <div class="text-espresso/75">Tel: ${info.record.hospede_telefone}</div>
+                                                    <div class="text-espresso/70">Saída: ${formatDateShort(info.record.data_checkout)} (12:00)</div>
                                                 </div>
                                             ` : ''}
-                                            ${info.cleaning ? `
+                                            ${info.state === 'LEFT' ? `
                                                 <div class="mt-2 p-2 rounded-xl bg-purple-50 text-[11px] text-purple-950 font-semibold">
-                                                    Deixado por ${info.cleaning.lastGuestName} — Aguarda limpeza
+                                                    Deixado por ${room.ultimo_hospede || 'hóspede'} — Aguarda arrumação
                                                 </div>
                                             ` : ''}
                                         </div>
 
                                         <div class="flex flex-wrap gap-1.5 pt-1">
                                             ${info.state === 'FREE' ? `
-                                                <button type="button" onclick="openBookingModal('WALKIN', '${room.number}')" class="flex-1 py-1.5 px-2 rounded-lg crimson-gradient text-white text-[11px] font-bold cursor-pointer">Vender</button>
-                                                <button type="button" onclick="openBookingModal('RESERVATION', '${room.number}')" class="flex-1 py-1.5 px-2 rounded-lg gold-gradient text-espresso text-[11px] font-bold cursor-pointer">Reservar</button>
+                                                <button type="button" onclick="openBookingModal('venda', '${room.numero}')" class="flex-1 py-1.5 px-2 rounded-lg crimson-gradient text-white text-[11px] font-bold cursor-pointer">Vender</button>
+                                                <button type="button" onclick="openBookingModal('reserva', '${room.numero}')" class="flex-1 py-1.5 px-2 rounded-lg gold-gradient text-espresso text-[11px] font-bold cursor-pointer">Reservar</button>
                                             ` : ''}
                                             ${info.state === 'OCCUPIED' && info.record ? `
                                                 <button type="button" onclick="leaveRoomForHousekeeping('${info.record.id}')" class="w-full py-1.5 px-2.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold cursor-pointer">
@@ -2003,16 +2252,16 @@
             const query = (document.getElementById('globalSearchInput').value || '').trim().toLowerCase();
             const digitsQuery = query.replace(/\D+/g, '');
 
-            const filtered = bookings.filter(b => {
-                if (operationFilter === 'PAID' && b.paymentStatus !== 'PAID') return false;
-                if (operationFilter === 'UNPAID' && (b.paymentStatus !== 'UNPAID' || b.status === 'LEFT')) return false;
-                if (operationFilter === 'LEFT' && b.status !== 'LEFT') return false;
+            const filtered = state.bookings.filter(b => {
+                if (operationFilter === 'PAID' && b.status_pagamento !== 'pago') return false;
+                if (operationFilter === 'UNPAID' && (b.status_pagamento !== 'por_pagar' || b.status_estadia === 'deixado')) return false;
+                if (operationFilter === 'LEFT' && b.status_estadia !== 'deixado') return false;
 
                 if (!query) return true;
-                const phoneDigits = (b.guestPhone || '').replace(/\D+/g, '');
-                const matchText = b.guestName.toLowerCase().includes(query) ||
-                    b.roomNumber.toLowerCase().includes(query) ||
-                    (b.guestPhone || '').toLowerCase().includes(query);
+                const phoneDigits = (b.hospede_telefone || '').replace(/\D+/g, '');
+                const matchText = b.hospede_nome.toLowerCase().includes(query) ||
+                    b.quarto_numero.toLowerCase().includes(query) ||
+                    (b.hospede_telefone || '').toLowerCase().includes(query);
                 const matchDigits = digitsQuery.length > 0 && phoneDigits.includes(digitsQuery);
                 return matchText || matchDigits;
             });
@@ -2025,41 +2274,41 @@
 
             tbody.innerHTML = filtered.map(b => {
                 const statusBadge =
-                    b.status === 'OCCUPIED' ? '<span class="px-2 py-0.5 rounded bg-red-100 text-crimson font-extrabold text-[10px]">Vendido / Ocupado</span>' :
-                    b.status === 'RESERVED' ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold text-[10px]">Reservado</span>' :
+                    b.status_estadia === 'ocupado' ? '<span class="px-2 py-0.5 rounded bg-red-100 text-crimson font-extrabold text-[10px]">Vendido / Ocupado</span>' :
+                    b.status_estadia === 'reservado' ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold text-[10px]">Reservado</span>' :
                     '<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-900 font-extrabold text-[10px]">Deixado</span>';
 
-                const payBadge = b.paymentStatus === 'PAID'
+                const payBadge = b.status_pagamento === 'pago'
                     ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-extrabold text-[10px]">Pago</span>'
                     : '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold text-[10px]">Por Pagar</span>';
 
                 return `
                     <tr class="hover:bg-ivory/60">
-                        <td class="p-3.5 font-extrabold text-espresso">Quarto ${b.roomNumber}</td>
+                        <td class="p-3.5 font-extrabold text-espresso">Quarto ${b.quarto_numero}</td>
                         <td class="p-3.5">
-                            <div class="font-bold text-espresso">${b.guestName}</div>
-                            <div class="text-espresso/70">Tel: ${b.guestPhone}</div>
+                            <div class="font-bold text-espresso">${b.hospede_nome}</div>
+                            <div class="text-espresso/70">Tel: ${b.hospede_telefone}</div>
                         </td>
                         <td class="p-3.5">
-                            <div class="font-bold">${b.mode === 'WALKIN' ? 'Venda' : 'Reserva'} • ${b.nights}d</div>
-                            <div class="text-espresso/70">${b.checkInDate} → ${b.checkOutDate}</div>
+                            <div class="font-bold">${b.tipo_operacao === 'venda' ? 'Venda' : 'Reserva'} • ${b.noites}d</div>
+                            <div class="text-espresso/70">${formatDateShort(b.data_checkin)} → ${formatDateShort(b.data_checkout)}</div>
                         </td>
                         <td class="p-3.5">
-                            <div class="font-extrabold text-crimson">${formatKz(b.totalAmount)}</div>
+                            <div class="font-extrabold text-crimson">${formatKz(b.valor_total)}</div>
                             <div class="flex items-center gap-1.5 mt-0.5">
-                                <span class="text-[11px] font-semibold text-espresso/75">${b.paymentMethod}</span>
+                                <span class="text-[11px] font-semibold text-espresso/75">${b.forma_pagamento || '—'}</span>
                                 ${payBadge}
                             </div>
                         </td>
                         <td class="p-3.5">${statusBadge}</td>
                         <td class="p-3.5 text-right space-x-1.5 whitespace-nowrap">
-                            ${b.paymentStatus === 'UNPAID' && b.status !== 'LEFT' ? `
+                            ${b.status_pagamento === 'por_pagar' && b.status_estadia !== 'deixado' ? `
                                 <button type="button" onclick="markBookingAsPaid('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white font-bold text-[11px] cursor-pointer">Receber Pgto</button>
                             ` : ''}
-                            ${b.status === 'RESERVED' ? `
+                            ${b.status_estadia === 'reservado' ? `
                                 <button type="button" onclick="doCheckInReservation('${b.id}')" class="px-2.5 py-1.5 rounded-lg gold-gradient text-espresso font-bold text-[11px] cursor-pointer">Check-in</button>
                             ` : ''}
-                            ${b.status === 'OCCUPIED' ? `
+                            ${b.status_estadia === 'ocupado' ? `
                                 <button type="button" onclick="leaveRoomForHousekeeping('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-purple-700 text-white font-bold text-[11px] cursor-pointer">Deixar Quarto</button>
                             ` : ''}
                         </td>
@@ -2070,62 +2319,58 @@
 
         function renderHousekeepingList() {
             const container = document.getElementById('housekeepingListContainer');
-            if (!housekeepingQueue.length) {
+            const roomsToClean = state.rooms.filter(r => r.estado_limpeza === 'arrumar');
+
+            if (!roomsToClean.length) {
                 container.innerHTML = `
                     <div class="col-span-full p-6 rounded-2xl bg-white border border-gold/60 text-center text-xs text-espresso/65 font-semibold">
-                        Nenhum quarto deixado registado até ao momento. Quando um quarto vendido for deixado, aparecerá aqui para consulta das camareiras.
+                        Todos os quartos estão limpos e prontos. Assim que um quarto vendido for deixado, aparecerá aqui para consulta das camareiras.
                     </div>
                 `;
                 return;
             }
 
-            container.innerHTML = housekeepingQueue.map(item => {
-                const needsCleaning = item.status === 'NEEDS_CLEANING';
-                return `
-                    <div class="p-4 rounded-2xl bg-white border ${needsCleaning ? 'border-purple-400' : 'border-emerald-300'} flex flex-col justify-between gap-3">
-                        <div>
-                            <div class="flex items-center justify-between">
-                                <span class="font-display font-extrabold text-lg text-espresso">Quarto ${item.roomNumber}</span>
-                                <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold ${needsCleaning ? 'bg-purple-100 text-purple-900' : 'bg-emerald-100 text-emerald-900'}">
-                                    ${needsCleaning ? 'Aguarda Arrumação' : 'Arrumado / Pronto'}
-                                </span>
-                            </div>
-                            <div class="text-xs text-espresso/80 mt-2 space-y-0.5">
-                                <div>Último hóspede: <strong>${item.lastGuestName}</strong> (${item.lastGuestPhone})</div>
-                                <div>Deixado em: <strong>${formatDateTime(item.leftAt)}</strong></div>
-                                <div>Registado por: <strong>${item.recordedBy}</strong></div>
-                                ${item.cleanedAt ? `<div class="text-emerald-800">Arrumado em: <strong>${formatDateTime(item.cleanedAt)}</strong></div>` : ''}
-                            </div>
+            container.innerHTML = roomsToClean.map(room => `
+                <div class="p-4 rounded-2xl bg-white border-2 border-purple-400 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="font-display font-extrabold text-lg text-espresso">Quarto ${room.numero}</span>
+                            <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold bg-purple-100 text-purple-900">
+                                Para Arrumar
+                            </span>
                         </div>
-
-                        ${needsCleaning ? `
-                            <button type="button" onclick="markRoomCleaned('${item.id}')"
-                                class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
-                                Marcar Quarto como Arrumado
-                            </button>
-                        ` : ''}
+                        <div class="text-xs text-espresso/80 mt-2 space-y-0.5">
+                            <div>Piso: <strong>${room.andar}</strong></div>
+                            <div>Último hóspede: <strong>${room.ultimo_hospede || '—'}</strong></div>
+                            <div>Deixado em: <strong>${formatDateTime(room.hora_saida)}</strong></div>
+                        </div>
                     </div>
-                `;
-            }).join('');
+
+                    <button type="button" onclick="markRoomCleaned('${room.numero}')"
+                        class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
+                        Marcar Quarto como Arrumado
+                    </button>
+                </div>
+            `).join('');
         }
 
         function copyHousekeepingList() {
-            const pending = housekeepingQueue.filter(h => h.status === 'NEEDS_CLEANING');
+            const pending = state.rooms.filter(r => r.estado_limpeza === 'arrumar');
             if (!pending.length) {
                 showToast('Não há quartos deixados pendentes de arrumação.');
                 return;
             }
             const text = [
                 `${HOTEL.name} — QUARTOS DEIXADOS PARA ARRUMAÇÃO:`,
-                ...pending.map(p => `• Quarto ${p.roomNumber} (Saída: ${formatTimeOnly(p.leftAt)} • Último hóspede: ${p.lastGuestName})`)
+                ...pending.map(p => `• Quarto ${p.numero} (${p.andar} • Último hóspede: ${p.ultimo_hospede || '—'})`)
             ].join('\n');
             copyToClipboardFallback(text);
             showToast('Lista de quartos deixados copiada para as camareiras.');
         }
 
         // ==================== CALENDÁRIO DE TURNOS 24H + 2 DIAS DE FOLGA ====================
-        function generate24x48MonthSchedule() {
-            if (!currentUser || currentUser.role !== 'ADMIN') return;
+        async function generate24x48MonthSchedule() {
+            if (!currentUser || currentUser.perfil !== 'admin') return;
             const pickerVal = document.getElementById('scheduleMonthPicker').value;
             if (!pickerVal) return;
 
@@ -2133,33 +2378,63 @@
             const year = parseInt(yStr, 10);
             const monthIdx = parseInt(mStr, 10) - 1;
             const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
-            const recs = usersData.receptionists;
+            const recs = getReceptionistsList();
 
             if (!recs.length) {
                 showToast('Adicione pelo menos um recepcionista para gerar a escala.');
                 return;
             }
 
-            // Cada recepcionista assume um turno 24h (08h-08h) e tem 2 dias de folga seguintes
+            const rowsToUpsert = [];
             for (let d = 1; d <= daysInMonth; d++) {
-                const key = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                const cycleIndex = Math.floor((d - 1) / 3) % recs.length;
-                scheduleMap[key] = recs[cycleIndex].id;
+                const dateKey = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const chosen = recs[Math.floor((d - 1) / 3) % recs.length];
+                const row = {
+                    data_servico: dateKey,
+                    recepcionista_id: chosen.id,
+                    recepcionista_nome: chosen.nome,
+                    horario: '08:00 às 08:00 (+1 dia)'
+                };
+                state.schedules[dateKey] = row;
+                rowsToUpsert.push(row);
             }
 
-            persistSystemState(true);
-            showToast('Escala 24h (08:00–08:00) + 2 dias de folga gerada para o mês.');
+            if (isSupabaseConnected) {
+                await supabaseClient.from('escalas_turno').upsert(rowsToUpsert, { onConflict: 'data_servico' });
+                await pullAllFromSupabase();
+            } else {
+                saveLocalFallbackState();
+            }
+
+            renderScheduleCalendar();
+            showToast('Escala 24h (08:00–08:00) + 2 dias de folga gerada.');
         }
 
         async function cycleDayScheduleUser(dateKey) {
-            if (!currentUser || currentUser.role !== 'ADMIN') return;
-            const recs = usersData.receptionists;
+            if (!currentUser || currentUser.perfil !== 'admin') return;
+            const recs = getReceptionistsList();
             if (!recs.length) return;
-            const currentId = scheduleMap[dateKey];
-            const idx = recs.findIndex(r => r.id === currentId);
+
+            const currentEntry = state.schedules[dateKey];
+            const idx = currentEntry ? recs.findIndex(r => r.id === currentEntry.recepcionista_id) : -1;
             const nextRec = recs[(idx + 1) % recs.length];
-            scheduleMap[dateKey] = nextRec.id;
-            await persistSystemState(true);
+
+            const row = {
+                data_servico: dateKey,
+                recepcionista_id: nextRec.id,
+                recepcionista_nome: nextRec.nome,
+                horario: '08:00 às 08:00 (+1 dia)'
+            };
+
+            state.schedules[dateKey] = row;
+            if (isSupabaseConnected) {
+                await supabaseClient.from('escalas_turno').upsert([row], { onConflict: 'data_servico' });
+                await pullAllFromSupabase();
+            } else {
+                saveLocalFallbackState();
+            }
+
+            renderScheduleCalendar();
         }
 
         function renderScheduleCalendar() {
@@ -2169,16 +2444,19 @@
             const year = parseInt(yStr, 10);
             const monthIdx = parseInt(mStr, 10) - 1;
             const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
-            const isAdmin = currentUser && currentUser.role === 'ADMIN';
+            const isAdmin = currentUser && currentUser.perfil === 'admin';
+            const recs = getReceptionistsList();
 
             const grid = document.getElementById('scheduleCalendarGrid');
             const cards = [];
 
             for (let d = 1; d <= daysInMonth; d++) {
                 const dateKey = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                const assignedId = scheduleMap[dateKey];
-                const onDutyRec = usersData.receptionists.find(r => r.id === assignedId) || usersData.receptionists[0];
-                const offDutyRecs = usersData.receptionists.filter(r => !onDutyRec || r.id !== onDutyRec.id);
+                const entry = state.schedules[dateKey];
+                const onDutyRec = entry
+                    ? (recs.find(r => r.id === entry.recepcionista_id) || { id: entry.recepcionista_id, nome: entry.recepcionista_nome })
+                    : recs[0];
+                const offDutyRecs = recs.filter(r => !onDutyRec || r.id !== onDutyRec.id);
 
                 cards.push(`
                     <div class="p-3 rounded-2xl bg-white border border-gold/60 flex flex-col justify-between gap-2">
@@ -2189,11 +2467,11 @@
                         <div class="space-y-1 text-[11px]">
                             <div class="text-[10px] uppercase font-bold text-espresso/60">Em Serviço 24h:</div>
                             <div class="font-extrabold text-espresso bg-ivory px-2 py-1 rounded-lg border border-gold/40">
-                                ${onDutyRec ? onDutyRec.name : 'Não definido'}
+                                ${onDutyRec ? onDutyRec.nome : 'Não definido'}
                             </div>
                             <div class="text-[10px] uppercase font-bold text-espresso/60 pt-1">De Folga (2 dias):</div>
                             <div class="text-[10px] text-espresso/75 leading-snug">
-                                ${offDutyRecs.length ? offDutyRecs.map(x => x.name).join(', ') : '—'}
+                                ${offDutyRecs.length ? offDutyRecs.map(x => x.nome).join(', ') : '—'}
                             </div>
                         </div>
                         ${isAdmin ? `
@@ -2219,17 +2497,17 @@
                     ? 'stats-period-btn px-3 py-1.5 rounded-lg text-xs font-extrabold crimson-gradient text-white cursor-pointer'
                     : 'stats-period-btn px-3 py-1.5 rounded-lg text-xs font-bold text-espresso hover:bg-ivory-dark cursor-pointer';
             });
-            if (currentUser && currentUser.role === 'ADMIN') {
+            if (currentUser && currentUser.perfil === 'admin') {
                 renderStatisticsTab();
             }
         }
 
         function isWithinPeriod(isoDateStr, period) {
+            if (!isoDateStr) return false;
             const dt = new Date(isoDateStr);
             const now = new Date();
             if (period === 'WEEKLY') {
-                const diffDays = (now - dt) / (1000 * 60 * 60 * 24);
-                return diffDays <= 7;
+                return ((now - dt) / (1000 * 60 * 60 * 24)) <= 7;
             }
             if (period === 'MONTHLY') {
                 return dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth();
@@ -2238,72 +2516,86 @@
         }
 
         function getReceptionistStatsForPeriod(recId, period) {
-            const logs = closedShiftLogs.filter(l => l.userId === recId && isWithinPeriod(l.closedAt, period));
+            // Estatísticas contabilizam EXCLUSIVAMENTE os turnos formalmente fechados
+            const logs = state.closedShifts.filter(l => l.recepcionista_id === recId && isWithinPeriod(l.fim_turno, period));
             let total = 0, tpa = 0, cash = 0, transfer = 0, shiftsClosed = logs.length;
-            logs.forEach(l => {
-                total += Number(l.total) || 0;
-                tpa += Number(l.tpa) || 0;
-                cash += Number(l.cash) || 0;
-                transfer += Number(l.transfer) || 0;
-            });
+            let paidRooms = 0, unpaidRooms = 0, leftRooms = 0;
 
-            const recBookings = bookings.filter(b => b.createdById === recId && isWithinPeriod(b.createdAt, period));
-            const paidRooms = recBookings.filter(b => b.paymentStatus === 'PAID').length;
-            const unpaidRooms = recBookings.filter(b => b.paymentStatus === 'UNPAID').length;
-            const leftRooms = recBookings.filter(b => b.status === 'LEFT').length;
+            logs.forEach(l => {
+                total += Number(l.total_faturado) || 0;
+                tpa += Number(l.total_tpa) || 0;
+                cash += Number(l.total_cash) || 0;
+                transfer += Number(l.total_transferencia) || 0;
+                paidRooms += Number(l.quartos_pagos) || 0;
+                unpaidRooms += Number(l.quartos_por_pagar) || 0;
+                leftRooms += Number(l.quartos_deixados) || 0;
+            });
 
             return { total, tpa, cash, transfer, shiftsClosed, paidRooms, unpaidRooms, leftRooms };
         }
 
         async function saveMonthlyGoals() {
-            if (!currentUser || currentUser.role !== 'ADMIN') return;
-            monthlyGoals.collective = Math.max(0, Number(document.getElementById('goalCollectiveInput').value) || 0);
-            usersData.receptionists.forEach(rec => {
+            if (!currentUser || currentUser.perfil !== 'admin') return;
+            const collectiveVal = Math.max(0, Number(document.getElementById('goalCollectiveInput').value) || 0);
+            state.config.meta_mensal_coletiva = collectiveVal;
+
+            const recs = getReceptionistsList();
+            for (const rec of recs) {
                 const inp = document.getElementById(`goal_ind_${rec.id}`);
                 if (inp) {
-                    monthlyGoals.individual[rec.id] = Math.max(0, Number(inp.value) || 0);
+                    const newGoal = Math.max(0, Number(inp.value) || 0);
+                    rec.meta_mensal_individual = newGoal;
+                    if (isSupabaseConnected) {
+                        await supabaseClient.from('utilizadores').update({ meta_mensal_individual: newGoal }).eq('id', rec.id);
+                    }
                 }
-            });
-            await persistSystemState(true);
+            }
+
+            if (isSupabaseConnected) {
+                await supabaseClient.from('configuracoes_hotel').update({ meta_mensal_coletiva: collectiveVal }).eq('id', 1);
+                await pullAllFromSupabase();
+            } else {
+                saveLocalFallbackState();
+            }
+
+            renderStatisticsTab();
             showToast('Metas mensais individual e coletiva guardadas.');
         }
 
         function renderStatisticsTab() {
-            if (!currentUser || currentUser.role !== 'ADMIN') return;
+            if (!currentUser || currentUser.perfil !== 'admin') return;
+            const recs = getReceptionistsList();
 
-            document.getElementById('goalCollectiveInput').value = monthlyGoals.collective || 0;
-            document.getElementById('individualGoalsInputsContainer').innerHTML = usersData.receptionists.map(rec => {
-                const val = monthlyGoals.individual[rec.id] || 0;
-                return `
-                    <div>
-                        <label class="block text-xs font-bold text-espresso/75 mb-1">Meta Mensal — ${rec.name} (Kz)</label>
-                        <input type="number" id="goal_ind_${rec.id}" value="${val}" min="0" step="5000"
-                            class="w-full px-3 py-2 rounded-xl border border-gold bg-ivory-light text-xs font-extrabold">
-                    </div>
-                `;
-            }).join('');
+            document.getElementById('goalCollectiveInput').value = Number(state.config.meta_mensal_coletiva) || 0;
+            document.getElementById('individualGoalsInputsContainer').innerHTML = recs.map(rec => `
+                <div>
+                    <label class="block text-xs font-bold text-espresso/75 mb-1">Meta Mensal — ${rec.nome} (Kz)</label>
+                    <input type="number" id="goal_ind_${rec.id}" value="${Number(rec.meta_mensal_individual) || 0}" min="0" step="5000"
+                        class="w-full px-3 py-2 rounded-xl border border-gold bg-ivory-light text-xs font-extrabold">
+                </div>
+            `).join('');
 
             let collectiveMonthlyTotal = 0;
             const perRecMonthly = {};
-            usersData.receptionists.forEach(rec => {
+            recs.forEach(rec => {
                 const mStats = getReceptionistStatsForPeriod(rec.id, 'MONTHLY');
                 perRecMonthly[rec.id] = mStats.total;
                 collectiveMonthlyTotal += mStats.total;
             });
 
-            const collectiveGoal = Number(monthlyGoals.collective) || 0;
+            const collectiveGoal = Number(state.config.meta_mensal_coletiva) || 0;
             const collectiveReached = collectiveGoal > 0 && collectiveMonthlyTotal >= collectiveGoal;
 
-            const individualStatuses = usersData.receptionists.map(rec => {
-                const target = Number(monthlyGoals.individual[rec.id]) || 0;
+            const individualStatuses = recs.map(rec => {
+                const target = Number(rec.meta_mensal_individual) || 0;
                 const achieved = perRecMonthly[rec.id] || 0;
                 const ok = target > 0 && achieved >= target;
-                return { name: rec.name, ok, achieved, target };
+                return { name: rec.nome, ok, achieved, target };
             });
 
             document.getElementById('goalsStatusBanner').innerHTML = `
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="font-extrabold text-sm text-espresso">Estado das Metas Mensais:</span>
+                    <span class="font-extrabold text-sm text-espresso">Informação de Metas Mensais (Apenas Turnos Fechados):</span>
                     <span class="px-3 py-1 rounded-full text-xs font-extrabold ${collectiveReached ? 'bg-emerald-100 text-emerald-900' : 'bg-red-100 text-crimson'}">
                         Meta Coletiva (${formatKz(collectiveGoal)}): ${collectiveReached ? 'OBJETIVO ALCANÇADO' : 'OBJETIVO NÃO ALCANÇADO'} (${formatKz(collectiveMonthlyTotal)})
                     </span>
@@ -2317,15 +2609,28 @@
                 </div>
             `;
 
-            document.getElementById('receptionistStatsCards').innerHTML = usersData.receptionists.map(rec => {
+            // Resumo informativo de turnos ainda em aberto (não somados às estatísticas fechadas)
+            const openShiftsSummary = recs.map(rec => {
+                const openTotals = getActiveShiftTotalsForUser(rec.id);
+                return { nome: rec.nome, total: openTotals.total, count: openTotals.soldCount };
+            }).filter(x => x.count > 0 || x.total > 0);
+
+            document.getElementById('openShiftsInfoBox').innerHTML = openShiftsSummary.length
+                ? `<span class="font-bold text-espresso/80">Turnos ainda em aberto (aguardam fecho do recepcionista):</span>
+                   <div class="flex flex-wrap gap-2">
+                     ${openShiftsSummary.map(o => `<span class="px-2.5 py-1 rounded-lg bg-white border border-gold font-bold text-espresso">${o.nome}: ${formatKz(o.total)} (${o.count} reg.)</span>`).join('')}
+                   </div>`
+                : `<span class="font-semibold text-espresso/65">Nenhum turno em aberto pendente de fecho neste momento.</span>`;
+
+            document.getElementById('receptionistStatsCards').innerHTML = recs.map(rec => {
                 const st = getReceptionistStatsForPeriod(rec.id, statsPeriod);
-                const mTarget = Number(monthlyGoals.individual[rec.id]) || 0;
+                const mTarget = Number(rec.meta_mensal_individual) || 0;
                 const mReached = mTarget > 0 && (perRecMonthly[rec.id] || 0) >= mTarget;
 
                 return `
                     <div class="p-4 rounded-2xl bg-white border border-gold/60 space-y-2.5">
                         <div class="flex items-center justify-between">
-                            <h4 class="font-extrabold text-sm text-espresso">${rec.name}</h4>
+                            <h4 class="font-extrabold text-sm text-espresso">${rec.nome}</h4>
                             <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${mReached ? 'bg-emerald-100 text-emerald-900' : 'bg-red-100 text-crimson'}">
                                 ${mReached ? 'Meta Mensal Atingida' : 'Meta Mensal Pendente'}
                             </span>
@@ -2343,11 +2648,14 @@
 
         // ==================== ADMINISTRAÇÃO & EQUIPA ====================
         function renderAdminTab() {
-            if (!currentUser || currentUser.role !== 'ADMIN') return;
-            document.getElementById('adminNameEditInput').value = usersData.admin.name;
+            if (!currentUser || currentUser.perfil !== 'admin') return;
+            const admin = getAdminUser();
+            const recs = getReceptionistsList();
+
+            document.getElementById('adminNameEditInput').value = admin ? admin.nome : '';
             document.getElementById('adminPinEditInput').value = '';
 
-            document.getElementById('adminReceptionistsGrid').innerHTML = usersData.receptionists.map(rec => `
+            document.getElementById('adminReceptionistsGrid').innerHTML = recs.map(rec => `
                 <div class="p-4 rounded-2xl bg-ivory border border-gold/60 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] font-extrabold uppercase text-gold-deep">Recepcionista</span>
@@ -2355,7 +2663,7 @@
                             Remover
                         </button>
                     </div>
-                    <input type="text" id="rec_name_${rec.id}" value="${rec.name}"
+                    <input type="text" id="rec_name_${rec.id}" value="${rec.nome}"
                         class="w-full px-3 py-2 rounded-xl border border-gold bg-white text-xs font-bold">
                     <input type="password" id="rec_pin_${rec.id}" placeholder="Nova senha (opcional)"
                         class="w-full px-3 py-2 rounded-xl border border-gold bg-white text-xs">
@@ -2368,7 +2676,8 @@
         }
 
         async function saveAdminProfile() {
-            if (!currentUser || currentUser.role !== 'ADMIN') return;
+            if (!currentUser || currentUser.perfil !== 'admin') return;
+            const admin = getAdminUser();
             const newName = document.getElementById('adminNameEditInput').value.trim();
             const newPin = document.getElementById('adminPinEditInput').value.trim();
 
@@ -2376,77 +2685,111 @@
                 showToast('O nome do Administrador não pode ficar vazio.');
                 return;
             }
-            usersData.admin.name = newName;
-            if (newPin) {
-                usersData.admin.pin = newPin;
+
+            const updates = { nome: newName };
+            if (newPin) updates.pin = newPin;
+
+            if (isSupabaseConnected) {
+                await supabaseClient.from('utilizadores').update(updates).eq('id', admin.id);
+                await pullAllFromSupabase();
+            } else {
+                Object.assign(admin, updates);
+                saveLocalFallbackState();
             }
-            currentUser.name = newName;
-            await persistSystemState(true);
+
+            currentUser.nome = newName;
             populateLoginSelect();
+            renderAllViews();
             showToast('Dados do Administrador atualizados.');
         }
 
         async function addNewReceptionist() {
-            if (!currentUser || currentUser.role !== 'ADMIN') return;
-            const name = document.getElementById('newRecNameInput').value.trim();
+            if (!currentUser || currentUser.perfil !== 'admin') return;
+            const nome = document.getElementById('newRecNameInput').value.trim();
             const pin = document.getElementById('newRecPinInput').value.trim();
 
-            if (!name || !pin) {
+            if (!nome || !pin) {
                 showToast('Preencha o nome e a senha do novo recepcionista.');
                 return;
             }
 
-            const newId = 'rec_' + Date.now();
-            usersData.receptionists.push({
-                id: newId,
-                name,
+            const newUser = {
+                nome,
+                perfil: 'recepcionista',
                 pin,
-                role: 'RECEPTIONIST'
-            });
-            monthlyGoals.individual[newId] = 500000;
+                meta_mensal_individual: 1000000,
+                ativo: true
+            };
+
+            if (isSupabaseConnected) {
+                const { error } = await supabaseClient.from('utilizadores').insert([newUser]);
+                if (error) { showToast('Erro: ' + error.message); return; }
+                await pullAllFromSupabase();
+            } else {
+                state.users.push({ id: 'rec_' + Date.now(), ...newUser });
+                saveLocalFallbackState();
+            }
 
             document.getElementById('newRecNameInput').value = '';
             document.getElementById('newRecPinInput').value = '';
-            await persistSystemState(true);
             populateLoginSelect();
-            showToast(`Recepcionista "${name}" adicionado com sucesso.`);
+            renderAllViews();
+            showToast(`Recepcionista "${nome}" adicionado.`);
         }
 
         async function updateReceptionist(recId) {
-            if (!currentUser || currentUser.role !== 'ADMIN') return;
-            const rec = usersData.receptionists.find(r => r.id === recId);
+            if (!currentUser || currentUser.perfil !== 'admin') return;
+            const rec = state.users.find(u => u.id === recId);
             if (!rec) return;
 
             const newName = document.getElementById(`rec_name_${recId}`).value.trim();
             const newPin = document.getElementById(`rec_pin_${recId}`).value.trim();
 
             if (!newName) {
-                showToast('Informe um nome válido para o recepcionista.');
+                showToast('Informe um nome válido.');
                 return;
             }
-            rec.name = newName;
-            if (newPin) {
-                rec.pin = newPin;
+
+            const updates = { nome: newName };
+            if (newPin) updates.pin = newPin;
+
+            if (isSupabaseConnected) {
+                await supabaseClient.from('utilizadores').update(updates).eq('id', recId);
+                await pullAllFromSupabase();
+            } else {
+                Object.assign(rec, updates);
+                saveLocalFallbackState();
             }
-            await persistSystemState(true);
+
             populateLoginSelect();
+            renderAllViews();
             showToast(`Dados de "${newName}" atualizados.`);
         }
 
         async function removeReceptionist(recId) {
-            if (!currentUser || currentUser.role !== 'ADMIN') return;
-            if (usersData.receptionists.length <= 1) {
-                showToast('É necessário manter pelo menos um recepcionista cadastrado.');
+            if (!currentUser || currentUser.perfil !== 'admin') return;
+            const recs = getReceptionistsList();
+            if (recs.length <= 1) {
+                showToast('É necessário manter pelo menos um recepcionista ativo.');
                 return;
             }
-            usersData.receptionists = usersData.receptionists.filter(r => r.id !== recId);
-            await persistSystemState(true);
+
+            if (isSupabaseConnected) {
+                await supabaseClient.from('utilizadores').update({ ativo: false }).eq('id', recId);
+                await pullAllFromSupabase();
+            } else {
+                const target = state.users.find(u => u.id === recId);
+                if (target) target.ativo = false;
+                saveLocalFallbackState();
+            }
+
             populateLoginSelect();
+            renderAllViews();
             showToast('Recepcionista removido.');
         }
 
         function openClearDataModal() {
-            if (!currentUser || currentUser.role !== 'ADMIN') return;
+            if (!currentUser || currentUser.perfil !== 'admin') return;
             document.getElementById('clearConfirmInput').value = '';
             document.getElementById('clearDataModal').classList.remove('hidden');
         }
@@ -2456,25 +2799,43 @@
         }
 
         async function executeClearSalesAndBookings() {
-            if (!currentUser || currentUser.role !== 'ADMIN') return;
+            if (!currentUser || currentUser.perfil !== 'admin') return;
             const txt = document.getElementById('clearConfirmInput').value.trim().toUpperCase();
             if (txt !== 'ZERAR') {
-                showToast('Digite ZERAR para confirmar a limpeza.');
+                showToast('Digite ZERAR para confirmar.');
                 return;
             }
 
-            bookings = [];
-            housekeepingQueue = [];
+            const admin = getAdminUser();
+            if (isSupabaseConnected) {
+                const { error } = await supabaseClient.rpc('admin_zerar_dados_operacionais', {
+                    p_admin_pin: admin.pin
+                });
+                if (error) {
+                    showToast('Erro ao zerar base de dados: ' + error.message);
+                    return;
+                }
+                await pullAllFromSupabase();
+            } else {
+                state.bookings = [];
+                state.closedShifts = [];
+                state.rooms.forEach(r => {
+                    r.estado_limpeza = 'limpo';
+                    r.ultimo_hospede = null;
+                    r.hora_saida = null;
+                });
+                saveLocalFallbackState();
+            }
+
             snoozedAlerts = {};
             closeClearDataModal();
-            await persistSystemState(true);
+            renderAllViews();
             showToast('Vendas, reservas e quartos deixados foram zerados. Todos os 17 quartos estão livres.');
         }
 
-        // ==================== UTILITÁRIOS DE FORMATAÇÃO & UI ====================
+        // ==================== UTILITÁRIOS ====================
         function formatKz(value) {
-            const num = Number(value) || 0;
-            return num.toLocaleString('pt-PT') + ' Kz';
+            return (Number(value) || 0).toLocaleString('pt-PT') + ' Kz';
         }
 
         function toLocalDateInputValue(dateObj) {
@@ -2484,16 +2845,16 @@
             return `${y}-${m}-${d}`;
         }
 
+        function formatDateShort(isoStr) {
+            if (!isoStr) return '—';
+            const d = new Date(isoStr);
+            return d.toLocaleDateString('pt-PT');
+        }
+
         function formatDateTime(isoStr) {
             if (!isoStr) return '—';
             const d = new Date(isoStr);
             return d.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' });
-        }
-
-        function formatTimeOnly(isoStr) {
-            if (!isoStr) return '--:--';
-            const d = new Date(isoStr);
-            return d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
         }
 
         function copyToClipboardFallback(text) {
@@ -2511,10 +2872,7 @@
             toast.className = 'toast-anim px-4 py-3 rounded-2xl crimson-gradient text-white text-xs font-bold shadow-lg border border-gold/60 max-w-sm';
             toast.textContent = message;
             container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.remove();
-            }, 3400);
+            setTimeout(() => toast.remove(), 3400);
         }
     </script>
 </body>
