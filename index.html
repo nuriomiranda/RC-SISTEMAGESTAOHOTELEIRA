@@ -11,6 +11,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,7 +27,7 @@
                         crimson: '#9B0000',
                         'crimson-dark': '#6E0000',
                         'crimson-light': '#C41E1E',
-                        gold: '#D4A838',
+                        gold: '#D4AF37',
                         'gold-light': '#F7E7A9',
                         'gold-deep': '#9E7416',
                         espresso: '#231712'
@@ -37,45 +38,71 @@
                     }
                 }
             }
-        }
+        };
     </script>
 
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             background-color: #FDFBF5;
             color: #231712;
             font-family: 'Inter', sans-serif;
         }
+
         .gold-gradient {
-            background: linear-gradient(135deg, #B8861E 0%, #F7E7A9 28%, #D4A838 52%, #FFF3C4 76%, #9E7416 100%);
+            background: linear-gradient(135deg, #B8861E 0%, #F7E7A9 28%, #D4AF37 52%, #FFF3C4 76%, #9E7416 100%);
         }
+
         .crimson-gradient {
             background: linear-gradient(135deg, #6E0000 0%, #9B0000 50%, #B81414 100%);
         }
-        .cr-emblem-ring {
-            background: conic-gradient(from 35deg, #8A610C, #F9ECBA, #C69528, #FFF7D6, #9E7416, #F5E197, #8A610C);
-            box-shadow: 0 8px 20px -4px rgba(155, 0, 0, 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.85);
+
+        /* Sobreposição absoluta acima de qualquer janela, modal ou ecrã de login */
+        #modalAlertaReserva {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 2147483647 !important;
+            background: rgba(20, 0, 0, 0.88) !important;
+            backdrop-filter: blur(8px) !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: all !important;
         }
-        .cr-emblem-inner {
-            background: radial-gradient(circle at 35% 28%, #FFFDF7 0%, #F8E8AD 55%, #DFB546 100%);
-            box-shadow: inset 0 2px 6px rgba(138, 97, 12, 0.45);
+
+        #modalAlertaReserva.hidden {
+            display: none !important;
         }
-        .cr-monogram {
-            font-family: 'Cinzel', serif;
-            color: #9B0000;
-            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 4px rgba(110, 0, 0, 0.25);
+
+        @keyframes pulsoAlertaCritico {
+            0%, 100% {
+                box-shadow: 0 0 0 6px #9B0000, 0 0 55px rgba(220, 38, 38, 0.95);
+                border-color: #DC2626;
+            }
+            50% {
+                box-shadow: 0 0 0 12px #D4AF37, 0 0 75px rgba(212, 175, 55, 1);
+                border-color: #D4AF37;
+            }
         }
-        @keyframes pulseUrgent {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(155, 0, 0, 0.45); }
-            50% { box-shadow: 0 0 0 10px rgba(155, 0, 0, 0); }
+
+        .caixa-alerta-suprema {
+            animation: pulsoAlertaCritico 0.8s infinite !important;
+            position: relative;
+            z-index: 2147483647 !important;
         }
-        .alert-urgent-pulse { animation: pulseUrgent 1.8s infinite; }
+
         @keyframes toastSlide {
             from { opacity: 0; transform: translateY(14px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .toast-anim { animation: toastSlide 0.25s ease-out forwards; }
+
+        .toast-anim {
+            animation: toastSlide 0.25s ease-out forwards;
+        }
+
         @media print {
             .no-print { display: none !important; }
             body { background: #ffffff !important; }
@@ -84,27 +111,56 @@
 </head>
 <body class="min-h-screen bg-ivory text-espresso antialiased selection:bg-crimson selection:text-white">
 
-    <!-- ==================== TELA DE LOGIN OBRIGATÓRIA (SEM CREDENCIAIS VISÍVEIS) ==================== -->
+    <!-- ==================== TELA DE LOGIN OBRIGATÓRIA (SEM SENHAS OU PINS EXIBIDOS) ==================== -->
     <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ivory overflow-y-auto">
         <div class="w-full max-w-md bg-ivory-light border-2 border-gold rounded-3xl shadow-2xl overflow-hidden my-auto">
-            <!-- Brasão CR e Cabeçalho -->
+            <!-- Cabeçalho com Brasão CR em SVG Vetorial -->
             <div class="crimson-gradient px-6 py-6 text-center text-white relative">
-                <div class="mx-auto w-24 h-28 rounded-full cr-emblem-ring p-1.5 mb-3">
-                    <div class="w-full h-full rounded-full cr-emblem-inner flex flex-col items-center justify-center border border-gold-deep/40">
-                        <span class="cr-monogram font-extrabold text-3xl leading-none tracking-tight">CR</span>
-                        <span class="text-[8px] font-extrabold tracking-widest text-crimson uppercase mt-0.5">Cantinho</span>
-                    </div>
+                <div class="mx-auto w-28 h-32 mb-2 flex items-center justify-center">
+                    <svg viewBox="0 0 220 260" class="w-full h-full drop-shadow-lg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Brasão Residencial Cantinho CR">
+                        <defs>
+                            <linearGradient id="goldMetalLogin" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#8A610C"/>
+                                <stop offset="25%" stop-color="#FFF2B2"/>
+                                <stop offset="50%" stop-color="#D4AF37"/>
+                                <stop offset="75%" stop-color="#FFF7D1"/>
+                                <stop offset="100%" stop-color="#8A610C"/>
+                            </linearGradient>
+                            <radialGradient id="ivoryShieldLogin" cx="40%" cy="30%" r="70%">
+                                <stop offset="0%" stop-color="#FFFDF8"/>
+                                <stop offset="70%" stop-color="#F7E7B4"/>
+                                <stop offset="100%" stop-color="#DFB84B"/>
+                            </radialGradient>
+                        </defs>
+                        <!-- Coroa Clássica Superior -->
+                        <path d="M72 34 L82 16 L96 28 L110 10 L124 28 L138 16 L148 34 Z" fill="url(#goldMetalLogin)" stroke="#5E3F04" stroke-width="1.5"/>
+                        <circle cx="82" cy="14" r="3" fill="#FFF7D1"/>
+                        <circle cx="110" cy="8" r="3.5" fill="#FFF7D1"/>
+                        <circle cx="138" cy="14" r="3" fill="#FFF7D1"/>
+                        <rect x="74" y="34" width="72" height="6" rx="3" fill="url(#goldMetalLogin)" stroke="#5E3F04" stroke-width="1"/>
+                        <!-- Moldura Oval Dourada -->
+                        <ellipse cx="110" cy="142" rx="78" ry="102" fill="url(#goldMetalLogin)" stroke="#634306" stroke-width="2.5"/>
+                        <ellipse cx="110" cy="142" rx="68" ry="91" fill="url(#ivoryShieldLogin)" stroke="#9E7416" stroke-width="2"/>
+                        <ellipse cx="110" cy="142" rx="61" ry="83" fill="none" stroke="#9B0000" stroke-width="1.2" stroke-dasharray="4 3"/>
+                        <!-- Ornamentos Clássicos -->
+                        <path d="M52 142 C42 125, 42 159, 52 142" fill="none" stroke="#9E7416" stroke-width="2"/>
+                        <path d="M168 142 C178 125, 178 159, 168 142" fill="none" stroke="#9E7416" stroke-width="2"/>
+                        <!-- Monograma CR Entrelaçado -->
+                        <text x="96" y="158" text-anchor="middle" font-family="Cinzel, serif" font-weight="800" font-size="64" fill="#9B0000" stroke="#5E0000" stroke-width="1">C</text>
+                        <text x="128" y="168" text-anchor="middle" font-family="Cinzel, serif" font-weight="800" font-size="64" fill="#9B0000" stroke="#F7E7B4" stroke-width="1.2">R</text>
+                        <text x="110" y="204" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="10" letter-spacing="3" fill="#6E0000">CANTINHO</text>
+                    </svg>
                 </div>
                 <h1 class="font-display font-extrabold text-xl tracking-wider text-gold-light uppercase">
                     RESIDENCIAL CANTINHO
                 </h1>
                 <p class="text-[11px] text-ivory/90 mt-1">
-                    NIF: 5000792993 • Turno Único 24h (08:00 – 08:00)
+                    NIF: 5000792993 • Luanda • Turno 24h (08:00 – 08:00)
                 </p>
             </div>
 
-            <!-- Estado da Conexão Supabase no Login -->
-            <div class="px-6 pt-4">
+            <!-- Barra de Conexão Supabase e Botão Instalar App (PWA) -->
+            <div class="px-6 pt-4 space-y-2">
                 <div class="p-2.5 rounded-2xl bg-ivory border border-gold/60 flex items-center justify-between gap-2 text-xs">
                     <div class="flex items-center gap-2 min-w-0">
                         <span id="loginDbDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
@@ -115,6 +171,12 @@
                         Ligar Base de Dados
                     </button>
                 </div>
+
+                <button type="button" id="btnInstalarAppLogin" onclick="instalarAppCantinho()"
+                    class="hidden w-full py-2 px-3 rounded-xl gold-gradient text-espresso text-xs font-extrabold items-center justify-center gap-1.5 shadow-2xs cursor-pointer">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-crimson"></i>
+                    Baixar / Instalar App para Execução Rápida
+                </button>
             </div>
 
             <!-- Formulário de Acesso -->
@@ -138,7 +200,7 @@
 
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-espresso/80 mb-1.5">
-                        Senha de Acesso
+                        Senha / PIN de Acesso
                     </label>
                     <div class="relative">
                         <input type="password" id="loginPinInput" required placeholder="Digite a sua senha"
@@ -151,21 +213,21 @@
                 </div>
 
                 <div class="p-3 rounded-xl bg-ivory border border-gold/50 text-xs flex items-center justify-between">
-                    <span class="text-espresso/75 font-medium">Escala Operacional:</span>
-                    <span class="font-bold text-crimson">24h (08:00 às 08:00) + 2 Dias Folga</span>
+                    <span class="text-espresso/75 font-medium">Check-in / Check-out:</span>
+                    <span class="font-bold text-crimson">Entrada 14:00 • Saída 12:00</span>
                 </div>
 
                 <div id="loginErrorMsg" class="hidden p-3 rounded-xl bg-red-100 border border-crimson text-crimson text-xs font-bold"></div>
 
-                <button type="submit" id="loginSubmitBtn"
+                <button type="submit"
                     class="w-full py-3 rounded-xl crimson-gradient hover:opacity-95 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
                     <i data-lucide="log-in" class="w-4 h-4 text-gold-light"></i>
                     Entrar no Sistema
                 </button>
 
                 <div class="pt-2 border-t border-gold/30 text-center text-[11px] text-espresso/65 space-y-1">
-                    <div>Tel/WhatsApp: +244 940 996 882 • Check-in 14:00 | Check-out 12:00</div>
-                    <div>Apenas Diárias • Pequeno-Almoço Não Incluído</div>
+                    <div>Tel/WhatsApp: +244 940 996 882 • E-mail: geral.cantodorepouso@hotmail.com</div>
+                    <div>Apenas Diárias em Kwanzas (Kz) • Pequeno-Almoço NÃO Incluído</div>
                 </div>
             </form>
         </div>
@@ -177,13 +239,24 @@
         <!-- BARRA LATERAL ESQUERDA -->
         <aside class="no-print w-full md:w-72 bg-ivory-light border-b md:border-b-0 md:border-r border-gold/70 flex flex-col justify-between shrink-0">
             <div>
-                <!-- Marca Residencial Cantinho -->
+                <!-- Marca Residencial Cantinho com Brasão Vetorial -->
                 <div class="p-4 border-b border-gold/50 flex items-center gap-3 bg-ivory">
-                    <div class="w-12 h-14 rounded-full cr-emblem-ring p-1 shrink-0">
-                        <div class="w-full h-full rounded-full cr-emblem-inner flex flex-col items-center justify-center">
-                            <span class="cr-monogram font-extrabold text-base leading-none">CR</span>
-                            <span class="text-[6px] font-extrabold text-crimson uppercase">Cantinho</span>
-                        </div>
+                    <div class="w-12 h-14 shrink-0 flex items-center justify-center">
+                        <svg viewBox="0 0 220 260" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="goldMetalSide" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#8A610C"/>
+                                    <stop offset="30%" stop-color="#FFF2B2"/>
+                                    <stop offset="60%" stop-color="#D4AF37"/>
+                                    <stop offset="100%" stop-color="#8A610C"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M72 34 L82 16 L96 28 L110 10 L124 28 L138 16 L148 34 Z" fill="url(#goldMetalSide)"/>
+                            <ellipse cx="110" cy="142" rx="78" ry="102" fill="url(#goldMetalSide)"/>
+                            <ellipse cx="110" cy="142" rx="66" ry="88" fill="#FFFDF8" stroke="#9E7416" stroke-width="2"/>
+                            <text x="95" y="158" text-anchor="middle" font-family="Cinzel, serif" font-weight="800" font-size="64" fill="#9B0000">C</text>
+                            <text x="129" y="168" text-anchor="middle" font-family="Cinzel, serif" font-weight="800" font-size="64" fill="#9B0000">R</text>
+                        </svg>
                     </div>
                     <div class="min-w-0">
                         <div class="font-display font-extrabold text-sm text-crimson leading-tight truncate">
@@ -293,7 +366,7 @@
                 </nav>
             </div>
 
-            <!-- Rodapé Lateral com WhatsApp Catálogo, Som e Fechar Turno -->
+            <!-- Rodapé Lateral com Catálogo WhatsApp, Alarme, Sair e Fechar Turno -->
             <div class="p-3 border-t border-gold/50 bg-ivory space-y-2 text-xs">
                 <a href="https://wa.me/c/244940996882" target="_blank" rel="noopener noreferrer"
                     class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold flex items-center justify-center gap-2 transition">
@@ -302,8 +375,8 @@
                 </a>
 
                 <div class="flex items-center justify-between px-1 py-1">
-                    <button type="button" onclick="testAlertSound()" class="text-crimson font-bold hover:underline flex items-center gap-1 cursor-pointer">
-                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Testar Som
+                    <button type="button" onclick="triggerTestAlertModal()" class="text-crimson font-bold hover:underline flex items-center gap-1 cursor-pointer">
+                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Testar Alerta
                     </button>
                     <button type="button" id="toggleSoundBtn" onclick="toggleSound()" class="font-bold text-espresso/80 hover:text-crimson cursor-pointer">
                         Som: Ligado
@@ -352,7 +425,7 @@
                     <button type="button" id="btnInstalarApp" onclick="instalarAppCantinho()"
                         class="hidden px-2.5 py-2 rounded-xl gold-gradient text-espresso items-center gap-1.5 text-[11px] font-extrabold shrink-0 cursor-pointer">
                         <i data-lucide="download" class="w-3.5 h-3.5 text-crimson"></i>
-                        Instalar App
+                        Baixar App
                     </button>
                 </div>
 
@@ -410,6 +483,9 @@
                         </button>
                     </div>
 
+                    <!-- Meta Mensal Individual Exclusiva do Recepcionista Logado -->
+                    <div id="receptionistPersonalGoalCard" class="hidden p-5 rounded-2xl bg-white border-2 border-gold space-y-3"></div>
+
                     <!-- Cards Principais de Situação -->
                     <div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
                         <div class="p-4 rounded-2xl bg-white border border-gold/60">
@@ -446,7 +522,7 @@
                                 <i data-lucide="alarm-clock" class="w-5 h-5 text-crimson"></i>
                                 Reservas com Marcos de Alerta (48h, 24h, 12h, 6h, 3h, 2h, 1h30)
                             </h2>
-                            <span class="text-xs font-semibold text-espresso/65">Check-in: 14:00 • Check-out: 12:00</span>
+                            <span class="text-xs font-semibold text-espresso/65">Check-in padrão: 14:00 • Check-out: 12:00 • Pequeno-Almoço Não Incluído</span>
                         </div>
                         <div id="activeAlertsContainer" class="space-y-2.5"></div>
                     </div>
@@ -457,7 +533,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-gold/60">
                         <div>
                             <h2 class="font-bold text-base text-espresso">Mapa Operacional dos 17 Quartos (Apenas Diárias • Pequeno-Almoço Não Incluído)</h2>
-                            <p class="text-xs text-espresso/70">Quartos vendidos ou reservados ficam bloqueados contra duplicidade com aviso explicativo.</p>
+                            <p class="text-xs text-espresso/70">Check-out às 12:00 e Check-in às 14:00. Entrada no mesmo dia permitida a partir do horário de check-out (12:00/14:00).</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
                             <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900">Livre</span>
@@ -578,10 +654,15 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <input type="month" id="scheduleMonthPicker" onchange="renderScheduleCalendar()"
                                 class="px-3 py-2 rounded-xl border border-gold bg-white text-xs font-bold">
-                            <button type="button" id="generateScheduleBtn" onclick="generate24x48MonthSchedule()"
-                                class="hidden px-3.5 py-2 rounded-xl crimson-gradient text-white text-xs font-bold cursor-pointer">
-                                Gerar Escala 24h + 2 Folgas
-                            </button>
+                            <div id="adminScheduleControls" class="hidden flex items-center gap-2">
+                                <select id="scheduleStartDaySelect" title="Dia de início da escala"
+                                    class="px-2.5 py-2 rounded-xl border border-gold bg-ivory text-xs font-bold">
+                                </select>
+                                <button type="button" onclick="generate24x48MonthSchedule()"
+                                    class="px-3.5 py-2 rounded-xl crimson-gradient text-white text-xs font-bold cursor-pointer">
+                                    Gerar Escala 24h + 2 Folgas
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -597,7 +678,7 @@
                                 Estatísticas & Metas Mensais (Exclusivo do Administrador)
                             </h2>
                             <p class="text-xs text-espresso/70 mt-0.5">
-                                Dados consolidados após o fecho de turno de cada recepcionista e acompanhamento automático de metas.
+                                Dados consolidados após o fecho de turno de cada recepcionista e acompanhamento de metas individuais e coletiva.
                             </p>
                         </div>
 
@@ -614,8 +695,11 @@
                     <!-- Painel de Aviso de Objetivos Alcançados / Não Alcançados -->
                     <div id="goalsStatusBanner" class="p-4 rounded-2xl border-2 border-gold bg-white space-y-2"></div>
 
-                    <!-- Indicador Informativo de Turnos Ainda em Aberto (Não Contabilizados nas Estatísticas Fechadas) -->
+                    <!-- Indicador Informativo de Turnos Ainda em Aberto -->
                     <div id="openShiftsInfoBox" class="p-3.5 rounded-2xl bg-ivory border border-gold/60 text-xs flex flex-wrap items-center justify-between gap-2"></div>
+
+                    <!-- Configuração de Metas Mensais (Individual e Coletiva) -->
+                    <div class="bg-white p-5 rounded-2xl border border-gold/60 space-y-4">
                         <h3 class="font-bold text-sm uppercase tracking-wider text-espresso">
                             Definir Metas Mensais (Individual por Recepcionista e Coletiva)
                         </h3>
@@ -637,6 +721,22 @@
 
                     <!-- Cartões Estatísticos por Recepcionista -->
                     <div id="receptionistStatsCards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+                    <!-- Relatórios de Fecho de Turno & Ocorrências (Visível para o Administrador) -->
+                    <div class="bg-white p-5 rounded-2xl border-2 border-gold space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-bold text-base text-crimson flex items-center gap-2">
+                                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                                    Relatórios de Fecho de Turno & Ocorrências Recebidas
+                                </h3>
+                                <p class="text-xs text-espresso/70">
+                                    Histórico detalhado de cada turno fechado, ocorrências registadas e cópia em PDF (enviados também para nuriomiranda12@gmail.com).
+                                </p>
+                            </div>
+                        </div>
+                        <div id="adminShiftReportsList" class="space-y-3"></div>
+                    </div>
                 </section>
 
                 <!-- ==================== ABA 7: ADMINISTRAÇÃO & BASE DE DADOS (EXCLUSIVO ADMIN) ==================== -->
@@ -687,7 +787,7 @@
                                     class="w-full px-3.5 py-2 rounded-xl border border-gold bg-ivory-light text-xs font-bold">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-espresso/75 mb-1">Senha de Acesso</label>
+                                <label class="block text-xs font-bold text-espresso/75 mb-1">Senha / PIN de Acesso</label>
                                 <input type="password" id="newRecPinInput" placeholder="Defina a senha"
                                     class="w-full px-3.5 py-2 rounded-xl border border-gold bg-ivory-light text-xs">
                             </div>
@@ -838,6 +938,9 @@
                     </div>
                 </div>
 
+                <!-- Aviso informativo verde de rotação no mesmo dia (Check-out 12:00 -> Check-in 14:00) -->
+                <div id="sameDayRotationNotice" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-400 text-emerald-950 font-semibold"></div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                         <label class="block font-bold uppercase text-espresso/75 mb-1">Forma de Pagamento</label>
@@ -860,103 +963,68 @@
 
                 <div class="p-3.5 rounded-2xl bg-ivory border border-gold flex items-center justify-between">
                     <div>
-                        <div class="font-bold text-espresso">Total Calculado (Apenas Diárias • Pequeno-Almoço Não Incluído)</div>
+                        <div class="font-bold text-espresso">Total Calculado (Apenas Diárias • Pequeno-Almoço NÃO Incluído)</div>
                         <div id="dailyRateInfoText" class="text-[11px] text-espresso/70">Tarifa diária: 0 Kz</div>
                     </div>
                     <div id="totalAmountPreview" class="text-lg font-extrabold text-crimson">0 Kz</div>
                 </div>
 
-                <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeBookingModal()"
-                        class="px-4 py-2.5 rounded-xl border border-gold bg-white font-bold text-espresso cursor-pointer">
-                        Cancelar
-                    </button>
-                    <button type="submit"
-                        class="px-5 py-2.5 rounded-xl crimson-gradient text-white font-extrabold cursor-pointer">
-                        Confirmar Registo
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL: BLOQUEIO DE QUARTO INDISPONÍVEL ==================== -->
-    <div id="conflictDialogModal" class="hidden fixed inset-0 z-[60] bg-black/65 flex items-center justify-center p-4">
-        <div class="bg-ivory-light border-2 border-crimson rounded-3xl w-full max-w-md overflow-hidden shadow-2xl">
-            <div class="crimson-gradient px-5 py-4 text-white flex items-center gap-2.5">
-                <i data-lucide="shield-alert" class="w-5 h-5 text-gold-light shrink-0"></i>
-                <h3 class="font-bold text-base">Quarto Indisponível para Venda / Reserva</h3>
-            </div>
-            <div class="p-5 space-y-3 text-xs">
-                <p id="conflictReasonText" class="font-bold text-espresso leading-relaxed"></p>
-                <div id="conflictDetailsBox" class="p-3.5 rounded-2xl bg-red-50 border border-crimson/30 text-crimson space-y-1 font-semibold"></div>
-                <div class="pt-2 flex justify-end">
-                    <button type="button" onclick="closeConflictDialog()"
-                        class="px-5 py-2.5 rounded-xl crimson-gradient text-white font-bold cursor-pointer">
-                        Entendido
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL: POP-UP OBRIGATÓRIO DE ALERTA DE RESERVA ==================== -->
-    <div id="alertPopupModal" class="hidden fixed inset-0 z-[65] bg-black/70 flex items-center justify-center p-4">
-        <div class="bg-ivory-light border-2 border-crimson rounded-3xl w-full max-w-md overflow-hidden shadow-2xl alert-urgent-pulse">
+    <!-- ==================== MODAL: FECHAR TURNO (RELATÓRIO COMPLETO, OCORRÊNCIAS, PDF & ENVIO EMAIL) ==================== -->
+    <div id="closeShiftModal" class="hidden fixed inset-0 z-[60] bg-black/65 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-ivory-light border-2 border-gold rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl my-auto">
             <div class="crimson-gradient px-5 py-4 text-white flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <i data-lucide="bell-ring" class="w-5 h-5 text-gold-light"></i>
-                    <h3 id="alertPopupTitle" class="font-extrabold text-sm uppercase tracking-wider">Alerta de Reserva!</h3>
+                    <i data-lucide="file-check-2" class="w-5 h-5 text-gold-light"></i>
+                    <h3 class="font-bold text-base">Relatório de Fecho de Turno (24h: 08:00 às 08:00)</h3>
                 </div>
-                <span id="alertPopupMilestoneBadge" class="px-2.5 py-0.5 rounded-full bg-gold-light text-crimson font-extrabold text-[11px]"></span>
-            </div>
-
-            <div class="p-5 space-y-3 text-xs">
-                <div class="p-3.5 rounded-2xl bg-ivory border border-gold space-y-1">
-                    <div class="text-sm font-extrabold text-crimson" id="alertPopupRoomGuest"></div>
-                    <div class="text-espresso/80 font-semibold" id="alertPopupPhone"></div>
-                    <div class="text-espresso/80 font-semibold" id="alertPopupDates"></div>
-                    <div class="text-espresso/75" id="alertPopupPayment"></div>
-                </div>
-                <p class="text-espresso/80 font-semibold">
-                    Confirme que o recepcionista tomou conhecimento desta reserva para evitar esquecimentos.
-                </p>
-                <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" onclick="snoozeCurrentAlert()"
-                        class="px-4 py-2.5 rounded-xl border border-gold bg-white font-bold text-espresso cursor-pointer">
-                        Adiar 10 min
-                    </button>
-                    <button type="button" onclick="acknowledgeCurrentAlert()"
-                        class="px-5 py-2.5 rounded-xl crimson-gradient text-white font-extrabold cursor-pointer">
-                        Ciente / Confirmar
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL: FECHAR TURNO (ZERA PERFIL & VOLTA AO LOGIN) ==================== -->
-    <div id="closeShiftModal" class="hidden fixed inset-0 z-[60] bg-black/65 flex items-center justify-center p-4">
-        <div class="bg-ivory-light border-2 border-gold rounded-3xl w-full max-w-md overflow-hidden shadow-2xl">
-            <div class="crimson-gradient px-5 py-4 text-white flex items-center justify-between">
-                <h3 class="font-bold text-base">Fechar Turno de 24h</h3>
                 <button type="button" onclick="closeCloseShiftModal()" class="text-white/80 hover:text-white cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="p-5 space-y-3 text-xs">
-                <p class="text-espresso/80 font-semibold">
-                    Ao fechar o turno, os valores deste perfil serão lançados nas estatísticas do Administrador, o perfil será zerado e o sistema regressará ao ecrã de acesso.
-                </p>
-                <div id="shiftSummaryBox" class="p-3.5 rounded-2xl bg-ivory border border-gold space-y-1.5 font-bold"></div>
-                <div class="flex items-center justify-end gap-2 pt-2">
+            <div class="p-5 space-y-4 text-xs max-h-[85vh] overflow-y-auto">
+                <!-- Identificação do Recepcionista e Horários -->
+                <div id="shiftHeaderMetaBox" class="p-3.5 rounded-2xl bg-ivory border border-gold/70 flex flex-wrap items-center justify-between gap-2 font-bold"></div>
+
+                <!-- 4 Cartões Resumo: Vendidos, Pagos, Por Pagar, Deixados -->
+                <div id="shiftSummaryCardsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+                <!-- Detalhamento Financeiro (TPA, Cash, Transferência e Total) -->
+                <div id="shiftFinancialBreakdownBox" class="p-3.5 rounded-2xl bg-white border border-gold/60 space-y-1.5"></div>
+
+                <!-- Lista Discriminada dos Quartos Movimentados no Turno -->
+                <div class="space-y-1.5">
+                    <div class="font-extrabold uppercase tracking-wider text-espresso/80 text-[11px]">
+                        Quartos Movimentados neste Turno
+                    </div>
+                    <div id="shiftMovementsListBox" class="max-h-40 overflow-y-auto rounded-2xl border border-gold/50 bg-white divide-y divide-gold/30"></div>
+                </div>
+
+                <!-- Campo para Escrever as Ocorrências do Turno -->
+                <div class="space-y-1.5">
+                    <label for="shiftOccurrencesInput" class="block font-extrabold uppercase tracking-wider text-crimson text-[11px]">
+                        Ocorrências e Observações do Turno
+                    </label>
+                    <textarea id="shiftOccurrencesInput" rows="3"
+                        placeholder="Escreva aqui as ocorrências, avarias, pedidos especiais ou observações relevantes do seu turno (se não houver, deixe em branco ou escreva 'Sem ocorrências')..."
+                        class="w-full p-3 rounded-2xl border-2 border-gold bg-white text-xs font-medium text-espresso focus:outline-none focus:ring-2 focus:ring-crimson"></textarea>
+                </div>
+
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-semibold flex items-start gap-2">
+                    <i data-lucide="mail-check" class="w-4 h-4 text-crimson shrink-0 mt-0.5"></i>
+                    <span>
+                        Ao confirmar, será gerado automaticamente um <strong>documento PDF</strong> com todos os dados e ocorrências, enviado para o <strong>Administrador</strong> e para o e-mail <strong>nuriomiranda12@gmail.com</strong>, e o seu perfil será zerado para o próximo turno.
+                    </span>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-gold/40">
                     <button type="button" onclick="closeCloseShiftModal()"
                         class="px-4 py-2.5 rounded-xl border border-gold bg-white font-bold cursor-pointer">
                         Cancelar
                     </button>
-                    <button type="button" onclick="confirmCloseShiftAndLogout()"
-                        class="px-5 py-2.5 rounded-xl crimson-gradient text-white font-extrabold cursor-pointer">
-                        Fechar Turno Definitivamente
+                    <button type="button" id="confirmCloseShiftBtn" onclick="confirmCloseShiftAndLogout()"
+                        class="px-5 py-2.5 rounded-xl crimson-gradient text-white font-extrabold flex items-center gap-2 shadow-md cursor-pointer">
+                        <i data-lucide="file-down" class="w-4 h-4 text-gold-light"></i>
+                        Fechar Turno, Gerar PDF & Enviar
                     </button>
                 </div>
             </div>
@@ -995,10 +1063,44 @@
     <!-- TOAST DE NOTIFICAÇÃO -->
     <div id="toastContainer" class="fixed bottom-4 right-4 z-[80] space-y-2 pointer-events-none"></div>
 
+    <!-- ==================== MODAL SUPREMO DE ALERTA DE RESERVA (SOBREPÕE TUDO) ==================== -->
+    <div id="modalAlertaReserva" class="hidden p-4">
+        <div class="caixa-alerta-suprema bg-ivory-light border-4 border-crimson rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl">
+            <div class="crimson-gradient px-5 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="bell-ring" class="w-6 h-6 text-gold-light animate-bounce"></i>
+                    <h3 id="alertPopupTitle" class="font-extrabold text-sm sm:text-base uppercase tracking-wider">Alerta Crítico de Reserva!</h3>
+                </div>
+                <span id="alertPopupMilestoneBadge" class="px-3 py-1 rounded-full bg-gold-light text-crimson font-extrabold text-xs"></span>
+            </div>
+
+            <div class="p-6 space-y-4 text-xs sm:text-sm">
+                <div class="p-4 rounded-2xl bg-ivory border-2 border-gold space-y-1.5">
+                    <div class="text-base font-extrabold text-crimson" id="alertPopupRoomGuest"></div>
+                    <div class="text-espresso/85 font-bold" id="alertPopupPhone"></div>
+                    <div class="text-espresso/85 font-semibold" id="alertPopupDates"></div>
+                    <div class="text-espresso/75 font-medium" id="alertPopupPayment"></div>
+                </div>
+                <p class="text-espresso font-bold leading-relaxed">
+                    ⚠️ Atenção Recepção: o alarme sonoro contínuo só será silenciado após clicar em <strong>"Ciente / Confirmar Leitura"</strong> ou <strong>"Adiar 10 min"</strong>.
+                </p>
+                <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+                    <button type="button" onclick="snoozeCurrentAlert()"
+                        class="px-4 py-3 rounded-xl border-2 border-gold bg-white hover:bg-ivory-dark font-extrabold text-espresso text-xs cursor-pointer">
+                        Adiar 10 min
+                    </button>
+                    <button type="button" onclick="acknowledgeCurrentAlert()"
+                        class="px-6 py-3 rounded-xl crimson-gradient hover:opacity-95 text-white font-extrabold text-xs shadow-lg cursor-pointer">
+                        Ciente / Confirmar Leitura
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ============================================================================
-        // CONFIGURAÇÃO SUPABASE (COLE AQUI AS SUAS CHAVES PARA PUBLICAR NO GITHUB PAGES
-        // OU CONFIGURE DIRETAMENTE PELO BOTÃO "LIGAR BASE DE DADOS" NA INTERFACE)
+        // CONFIGURAÇÃO SUPABASE (OPCIONAL VIA CÓDIGO OU VIA INTERFACE "LIGAR BASE DE DADOS")
         // ============================================================================
         const DEFAULT_SUPABASE_URL = "";
         const DEFAULT_SUPABASE_ANON_KEY = "";
@@ -1016,7 +1118,7 @@
             checkOutTime: '12:00'
         };
 
-        // Catálogo oficial dos 17 quartos do Residencial Cantinho
+        // Catálogo oficial dos 17 quartos do Residencial Cantinho em Kwanzas (Kz)
         const DEFAULT_ROOMS = [
             { numero: '001', andar: 'Rés-do-chão', descricao: 'Quarto Standard', preco_diaria: 25000, preco_duas_camas: null, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
             { numero: '002', andar: 'Rés-do-chão', descricao: 'Quarto Twin (1 ou 2 Camas)', preco_diaria: 20000, preco_duas_camas: 40000, estado_limpeza: 'limpo', ultimo_hospede: null, hora_saida: null },
@@ -1066,7 +1168,7 @@
             rooms: JSON.parse(JSON.stringify(DEFAULT_ROOMS)),
             bookings: [],
             closedShifts: [],
-            schedules: {} // { 'YYYY-MM-DD': { data_servico, recepcionista_id, recepcionista_nome } }
+            schedules: {}
         };
 
         let currentUser = null;
@@ -1078,6 +1180,38 @@
         let activeAlertItem = null;
         let snoozedAlerts = {};
         let deferredInstallPrompt = null;
+        let sharedAudioCtx = null;
+        let alarmLoopIntervalId = null;
+        let activeOscillators = [];
+
+        // Desbloqueia o AudioContext na primeira interação do utilizador
+        function unlockAudioContext() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!sharedAudioCtx) {
+                    sharedAudioCtx = new AudioCtx();
+                }
+                if (sharedAudioCtx.state === 'suspended') {
+                    sharedAudioCtx.resume().catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        ['click', 'touchstart', 'keydown'].forEach(evt => {
+            document.addEventListener(evt, unlockAudioContext, { passive: true });
+        });
+
+        // Bloqueia o fecho do modal de alerta pela tecla ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const alertModal = document.getElementById('modalAlertaReserva');
+                if (alertModal && !alertModal.classList.contains('hidden')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }
+        });
 
         // ==================== SUPORTE PWA (INSTALAÇÃO RÁPIDA COMO APP) ====================
         if ('serviceWorker' in navigator) {
@@ -1089,23 +1223,26 @@
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
-            const btnInstall = document.getElementById('btnInstalarApp');
-            if (btnInstall) {
-                btnInstall.classList.remove('hidden');
-                btnInstall.classList.add('inline-flex');
-            }
+            ['btnInstalarApp', 'btnInstalarAppLogin'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) {
+                    btn.classList.remove('hidden');
+                    btn.classList.add('inline-flex');
+                }
+            });
         });
 
         async function instalarAppCantinho() {
             if (!deferredInstallPrompt) {
-                showToast('No navegador, use o menu (⋮) > "Instalar Residencial Cantinho".');
+                showToast('No menu do navegador (⋮), escolha "Instalar Residencial Cantinho" para acesso rápido.');
                 return;
             }
             deferredInstallPrompt.prompt();
             const { outcome } = await deferredInstallPrompt.userChoice;
             if (outcome === 'accepted') {
-                const btnInstall = document.getElementById('btnInstalarApp');
-                if (btnInstall) btnInstall.classList.add('hidden');
+                ['btnInstalarApp', 'btnInstalarAppLogin'].forEach(id => {
+                    document.getElementById(id)?.classList.add('hidden');
+                });
             }
             deferredInstallPrompt = null;
         }
@@ -1115,6 +1252,7 @@
             const now = new Date();
             document.getElementById('scheduleMonthPicker').value =
                 `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            populateScheduleStartDaySelect();
 
             await initDataLayer();
             populateLoginSelect();
@@ -1158,7 +1296,6 @@
                 }
             }
 
-            // Fallback Local Automático
             isSupabaseConnected = false;
             supabaseClient = null;
             loadLocalFallbackState();
@@ -1197,7 +1334,6 @@
                 ]);
 
                 if (usersRes.error || roomsRes.error || bookingsRes.error) {
-                    console.error('Erro de consulta Supabase:', usersRes.error || roomsRes.error || bookingsRes.error);
                     return false;
                 }
 
@@ -1214,7 +1350,6 @@
                 state.schedules = schedObj;
                 return true;
             } catch (err) {
-                console.error('Exceção ao carregar Supabase:', err);
                 return false;
             }
         }
@@ -1338,7 +1473,7 @@
             showToast('Alterado para Modo Local.');
         }
 
-        // ==================== AUTENTICAÇÃO & FECHO DE TURNO ====================
+        // ==================== AUTENTICAÇÃO, SAIR & FECHO DE TURNO ====================
         function getAdminUser() {
             return state.users.find(u => u.perfil === 'admin' && u.ativo) || state.users[0];
         }
@@ -1410,6 +1545,10 @@
             document.getElementById('mainAppContainer').classList.remove('hidden');
             document.getElementById('mainAppContainer').classList.add('flex');
 
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().catch(() => {});
+            }
+
             applyRolePermissionsUI();
             switchTab('dashboard');
             renderAllViews();
@@ -1428,15 +1567,15 @@
 
             document.getElementById('navStatsBtn').classList.toggle('hidden', !isAdmin);
             document.getElementById('navAdminBtn').classList.toggle('hidden', !isAdmin);
-            document.getElementById('generateScheduleBtn').classList.toggle('hidden', !isAdmin);
+            document.getElementById('adminScheduleControls').classList.toggle('hidden', !isAdmin);
 
-            // Fecho de turno é exclusivo dos recepcionistas (Admin usa apenas Sair)
             const sidebarCloseBtn = document.getElementById('sidebarCloseShiftBtn');
             const headerCloseBtn = document.getElementById('headerCloseShiftBtn');
             if (sidebarCloseBtn) sidebarCloseBtn.classList.toggle('hidden', isAdmin);
             if (headerCloseBtn) headerCloseBtn.classList.toggle('hidden', isAdmin);
         }
 
+        // Botão SAIR: volta ao login sem fechar o turno e sem lançar dados às estatísticas
         function logoutKeepShiftOpen() {
             if (!currentUser) return;
             const exitingName = currentUser.nome;
@@ -1446,7 +1585,7 @@
             document.getElementById('mainAppContainer').classList.add('hidden');
             document.getElementById('mainAppContainer').classList.remove('flex');
             document.getElementById('loginScreen').classList.remove('hidden');
-            showToast(`Sessão bloqueada (${exitingName}). O seu turno continua em aberto sem perda de dados.`);
+            showToast(`Sessão encerrada (${exitingName}). O turno continua em aberto sem perda de dados.`);
         }
 
         function getActiveShiftTotalsForUser(userId) {
@@ -1457,17 +1596,25 @@
             );
 
             let tpa = 0, cash = 0, transfer = 0, paidCount = 0, unpaidCount = 0, leftCount = 0;
+            let paidAmount = 0, unpaidAmount = 0;
+            const leftRoomNumbers = [];
+
             items.forEach(item => {
                 const val = Number(item.valor_total) || 0;
                 if (item.status_pagamento === 'pago') {
                     paidCount++;
+                    paidAmount += val;
                     if (item.forma_pagamento === 'TPA') tpa += val;
                     else if (item.forma_pagamento === 'Cash') cash += val;
                     else if (item.forma_pagamento === 'Transferência') transfer += val;
                 } else {
                     unpaidCount++;
+                    unpaidAmount += val;
                 }
-                if (item.status_estadia === 'deixado') leftCount++;
+                if (item.status_estadia === 'deixado') {
+                    leftCount++;
+                    leftRoomNumbers.push(item.quarto_numero);
+                }
             });
 
             return {
@@ -1475,10 +1622,13 @@
                 cash,
                 transfer,
                 total: tpa + cash + transfer,
+                paidAmount,
+                unpaidAmount,
                 soldCount: items.length,
                 paidCount,
                 unpaidCount,
                 leftCount,
+                leftRoomNumbers,
                 items
             };
         }
@@ -1486,12 +1636,67 @@
         function openCloseShiftModal() {
             if (!currentUser) return;
             const totals = getActiveShiftTotalsForUser(currentUser.id);
-            document.getElementById('shiftSummaryBox').innerHTML = `
-                <div>Funcionário: <span class="text-crimson">${currentUser.nome}</span></div>
-                <div>Quartos no Turno: <span>${totals.soldCount}</span> (Pagos: ${totals.paidCount} | Por Pagar: ${totals.unpaidCount})</div>
-                <div>TPA: <span>${formatKz(totals.tpa)}</span> • Cash: <span>${formatKz(totals.cash)}</span> • Transferência: <span>${formatKz(totals.transfer)}</span></div>
-                <div class="pt-1 border-t border-gold/40 text-sm text-crimson">Total Faturado no Turno: ${formatKz(totals.total)}</div>
+            const nowIso = new Date().toISOString();
+
+            document.getElementById('shiftHeaderMetaBox').innerHTML = `
+                <div>Recepcionista: <span class="text-crimson">${currentUser.nome}</span></div>
+                <div>Início: <span>${formatDateTime(currentShiftStart || nowIso)}</span></div>
+                <div>Fecho: <span>${formatDateTime(nowIso)}</span></div>
             `;
+
+            document.getElementById('shiftSummaryCardsGrid').innerHTML = `
+                <div class="p-3 rounded-2xl bg-white border border-gold/60">
+                    <div class="text-[10px] font-bold uppercase text-espresso/60">Quartos Vendidos</div>
+                    <div class="text-lg font-extrabold text-crimson mt-0.5">${totals.soldCount}</div>
+                    <div class="text-[10px] text-espresso/70">Total movimentado</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-300">
+                    <div class="text-[10px] font-bold uppercase text-emerald-800">Quartos Pagos</div>
+                    <div class="text-lg font-extrabold text-emerald-700 mt-0.5">${totals.paidCount}</div>
+                    <div class="text-[10px] font-bold text-emerald-900">${formatKz(totals.paidAmount)}</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300">
+                    <div class="text-[10px] font-bold uppercase text-amber-800">Quartos Por Pagar</div>
+                    <div class="text-lg font-extrabold text-amber-700 mt-0.5">${totals.unpaidCount}</div>
+                    <div class="text-[10px] font-bold text-amber-900">${formatKz(totals.unpaidAmount)}</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-purple-50 border border-purple-300">
+                    <div class="text-[10px] font-bold uppercase text-purple-800">Quartos Deixados</div>
+                    <div class="text-lg font-extrabold text-purple-700 mt-0.5">${totals.leftCount}</div>
+                    <div class="text-[10px] font-bold text-purple-900 truncate">${totals.leftRoomNumbers.length ? 'Qts: ' + totals.leftRoomNumbers.join(', ') : 'Nenhum'}</div>
+                </div>
+            `;
+
+            document.getElementById('shiftFinancialBreakdownBox').innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                    <span>TPA: <strong class="text-espresso">${formatKz(totals.tpa)}</strong></span>
+                    <span>Cash: <strong class="text-espresso">${formatKz(totals.cash)}</strong></span>
+                    <span>Transferência: <strong class="text-espresso">${formatKz(totals.transfer)}</strong></span>
+                    <span class="text-sm text-crimson font-extrabold">Total Recebido: ${formatKz(totals.total)}</span>
+                </div>
+            `;
+
+            const movementsBox = document.getElementById('shiftMovementsListBox');
+            if (!totals.items.length) {
+                movementsBox.innerHTML = `<div class="p-3 text-center text-espresso/60 font-medium">Nenhum quarto vendido/reservado registado neste turno.</div>`;
+            } else {
+                movementsBox.innerHTML = totals.items.map(item => `
+                    <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <div>
+                            <strong class="text-crimson">Quarto ${item.quarto_numero}</strong> • <strong>${item.hospede_nome}</strong> (${item.hospede_telefone})
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-ivory font-bold uppercase text-[10px]">${item.status_estadia}</span>
+                            <span class="px-2 py-0.5 rounded ${item.status_pagamento === 'pago' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'} font-bold text-[10px]">
+                                ${item.status_pagamento === 'pago' ? `Pago (${item.forma_pagamento})` : 'Por Pagar'}
+                            </span>
+                            <strong class="text-espresso">${formatKz(item.valor_total)}</strong>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('shiftOccurrencesInput').value = '';
             document.getElementById('closeShiftModal').classList.remove('hidden');
             lucide.createIcons();
         }
@@ -1500,35 +1705,395 @@
             document.getElementById('closeShiftModal').classList.add('hidden');
         }
 
+        function generateShiftReportPDF(reportData) {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast('Biblioteca PDF indisponível no momento.');
+                return null;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const margin = 15;
+            let y = 16;
+
+            // Cabeçalho Institucional Carmim & Dourado
+            doc.setFillColor(155, 0, 0);
+            doc.rect(0, 0, pageWidth, 34, 'F');
+            doc.setDrawColor(212, 175, 55);
+            doc.setLineWidth(1.2);
+            doc.line(0, 34, pageWidth, 34);
+
+            doc.setTextColor(247, 231, 169);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(16);
+            doc.text('RESIDENCIAL CANTINHO (CR)', margin, 14);
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            doc.text('NIF: 5000792993  |  Tel/WhatsApp: +244 940 996 882  |  Luanda, Angola', margin, 21);
+            doc.text('E-mail: geral.cantodorepouso@hotmail.com  |  Check-in: 14:00 • Check-out: 12:00', margin, 27);
+
+            y = 44;
+            doc.setTextColor(155, 0, 0);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(13);
+            doc.text('RELATÓRIO OFICIAL DE FECHO DE TURNO (24H)', margin, y);
+
+            // Bloco de Dados do Recepcionista
+            y += 6;
+            doc.setFillColor(253, 251, 245);
+            doc.setDrawColor(212, 175, 55);
+            doc.setLineWidth(0.5);
+            doc.roundedRect(margin, y, pageWidth - margin * 2, 22, 2, 2, 'FD');
+
+            doc.setTextColor(35, 23, 18);
+            doc.setFontSize(9.5);
+            doc.setFont('helvetica', 'bold');
+            doc.text(`Recepcionista: ${reportData.recepcionista_nome}`, margin + 4, y + 7);
+            doc.setFont('helvetica', 'normal');
+            doc.text(`Início do Turno: ${formatDateTime(reportData.inicio_turno)}`, margin + 4, y + 13);
+            doc.text(`Fecho do Turno: ${formatDateTime(reportData.fim_turno)}`, margin + 95, y + 13);
+            doc.text(`Destino: Administrador & nuriomiranda12@gmail.com`, margin + 4, y + 19);
+
+            // Quadro Resumo de Quartos (Vendidos, Pagos, Por Pagar, Deixados)
+            y += 28;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10.5);
+            doc.setTextColor(155, 0, 0);
+            doc.text('1. RESUMO OPERACIONAL DE QUARTOS', margin, y);
+
+            y += 4;
+            const colW = (pageWidth - margin * 2 - 9) / 4;
+            const summaryBoxes = [
+                { title: 'QUARTOS VENDIDOS', value: String(reportData.quartos_vendidos), sub: 'Total no turno' },
+                { title: 'QUARTOS PAGOS', value: String(reportData.quartos_pagos), sub: formatKz(reportData.valor_pagos || reportData.total_faturado) },
+                { title: 'POR PAGAR', value: String(reportData.quartos_por_pagar), sub: formatKz(reportData.valor_por_pagar || 0) },
+                { title: 'QUARTOS DEIXADOS', value: String(reportData.quartos_deixados), sub: reportData.quartos_deixados_lista || 'Check-out' }
+            ];
+
+            summaryBoxes.forEach((box, idx) => {
+                const bx = margin + idx * (colW + 3);
+                doc.setFillColor(253, 251, 245);
+                doc.setDrawColor(212, 175, 55);
+                doc.roundedRect(bx, y, colW, 20, 2, 2, 'FD');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.5);
+                doc.setTextColor(110, 0, 0);
+                doc.text(box.title, bx + 3, y + 6);
+
+                doc.setFontSize(12);
+                doc.setTextColor(35, 23, 18);
+                doc.text(box.value, bx + 3, y + 13);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.5);
+                doc.setTextColor(80, 70, 65);
+                doc.text(String(box.sub).slice(0, 22), bx + 3, y + 18);
+            });
+
+            // Discriminação Financeira
+            y += 27;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10.5);
+            doc.setTextColor(155, 0, 0);
+            doc.text('2. DISCRIMINAÇÃO FINANCEIRA POR MEIO DE PAGAMENTO', margin, y);
+
+            y += 4;
+            doc.setFillColor(253, 251, 245);
+            doc.setDrawColor(212, 175, 55);
+            doc.roundedRect(margin, y, pageWidth - margin * 2, 16, 2, 2, 'FD');
+
+            doc.setFontSize(9.5);
+            doc.setTextColor(35, 23, 18);
+            doc.setFont('helvetica', 'normal');
+            doc.text(`TPA: ${formatKz(reportData.total_tpa)}`, margin + 4, y + 6.5);
+            doc.text(`Cash: ${formatKz(reportData.total_cash)}`, margin + 62, y + 6.5);
+            doc.text(`Transferência: ${formatKz(reportData.total_transferencia)}`, margin + 115, y + 6.5);
+
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(155, 0, 0);
+            doc.text(`TOTAL RECEBIDO NO TURNO: ${formatKz(reportData.total_faturado)}`, margin + 4, y + 13);
+
+            // Tabela de Quartos Movimentados
+            y += 23;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10.5);
+            doc.setTextColor(155, 0, 0);
+            doc.text('3. DETALHAMENTO DOS QUARTOS MOVIMENTADOS NO TURNO', margin, y);
+
+            y += 4;
+            doc.setFillColor(155, 0, 0);
+            doc.rect(margin, y, pageWidth - margin * 2, 7, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(8);
+            doc.text('Quarto', margin + 2, y + 4.8);
+            doc.text('Hóspede', margin + 20, y + 4.8);
+            doc.text('Estado', margin + 88, y + 4.8);
+            doc.text('Pagamento', margin + 118, y + 4.8);
+            doc.text('Valor', margin + 154, y + 4.8);
+            y += 7;
+
+            const items = reportData.itens_detalhados || [];
+            if (!items.length) {
+                doc.setTextColor(90, 90, 90);
+                doc.setFont('helvetica', 'italic');
+                doc.text('Nenhuma movimentação de quarto registada neste turno.', margin + 2, y + 5.5);
+                y += 9;
+            } else {
+                items.forEach((item, idx) => {
+                    if (y > pageHeight - 55) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                    if (idx % 2 === 1) {
+                        doc.setFillColor(248, 244, 236);
+                        doc.rect(margin, y, pageWidth - margin * 2, 6.5, 'F');
+                    }
+                    doc.setTextColor(35, 23, 18);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8);
+                    doc.text(String(item.quarto_numero), margin + 2, y + 4.5);
+                    doc.text(String(item.hospede_nome || '').slice(0, 34), margin + 20, y + 4.5);
+                    doc.text(String(item.status_estadia || '').toUpperCase(), margin + 88, y + 4.5);
+                    const pgLabel = item.status_pagamento === 'pago' ? `Pago (${item.forma_pagamento || '-'})` : 'Por Pagar';
+                    doc.text(pgLabel, margin + 118, y + 4.5);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text(formatKz(item.valor_total), margin + 154, y + 4.5);
+                    y += 6.5;
+                });
+            }
+
+            // Secção de Ocorrências do Turno
+            y += 6;
+            if (y > pageHeight - 52) {
+                doc.addPage();
+                y = 20;
+            }
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10.5);
+            doc.setTextColor(155, 0, 0);
+            doc.text('4. OCORRÊNCIAS E OBSERVAÇÕES DO TURNO', margin, y);
+
+            y += 4;
+            const occText = (reportData.observacoes && reportData.observacoes.trim())
+                ? reportData.observacoes.trim()
+                : 'Sem ocorrências registadas durante o turno.';
+            const splitOcc = doc.splitTextToSize(occText, pageWidth - margin * 2 - 8);
+            const occBoxHeight = Math.max(18, splitOcc.length * 5 + 8);
+
+            if (y + occBoxHeight > pageHeight - 30) {
+                doc.addPage();
+                y = 20;
+            }
+
+            doc.setFillColor(253, 251, 245);
+            doc.setDrawColor(155, 0, 0);
+            doc.roundedRect(margin, y, pageWidth - margin * 2, occBoxHeight, 2, 2, 'FD');
+
+            doc.setTextColor(35, 23, 18);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            doc.text(splitOcc, margin + 4, y + 6);
+
+            // Assinaturas
+            y += occBoxHeight + 16;
+            if (y > pageHeight - 20) {
+                doc.addPage();
+                y = 30;
+            }
+            doc.setDrawColor(100, 90, 85);
+            doc.setLineWidth(0.4);
+            doc.line(margin, y, margin + 75, y);
+            doc.line(pageWidth - margin - 75, y, pageWidth - margin, y);
+
+            doc.setFontSize(8.5);
+            doc.setTextColor(60, 50, 45);
+            doc.text(`Recepcionista: ${reportData.recepcionista_nome}`, margin, y + 5);
+            doc.text('Visto da Administração (Residencial Cantinho)', pageWidth - margin - 75, y + 5);
+
+            const dateSlug = new Date(reportData.fim_turno).toISOString().slice(0, 16).replace('T', '_').replace(':', '-');
+            const safeName = String(reportData.recepcionista_nome || 'Recepcionista').replace(/[^a-zA-Z0-9À-ÿ_-]+/g, '_');
+            const fileName = `Fecho_Turno_${safeName}_${dateSlug}.pdf`;
+
+            doc.save(fileName);
+            return { doc, fileName };
+        }
+
+        async function dispatchShiftReportEmail(reportData, pdfFileName) {
+            const targetEmail = 'nuriomiranda12@gmail.com';
+            const occText = (reportData.observacoes && reportData.observacoes.trim())
+                ? reportData.observacoes.trim()
+                : 'Sem ocorrências registadas.';
+
+            const itemsSummary = (reportData.itens_detalhados || []).length
+                ? reportData.itens_detalhados.map(i =>
+                    `• Quarto ${i.quarto_numero} | Hóspede: ${i.hospede_nome} | Estado: ${i.status_estadia} | Pgto: ${i.status_pagamento === 'pago' ? `Pago (${i.forma_pagamento})` : 'Por Pagar'} | Valor: ${formatKz(i.valor_total)}`
+                ).join('\n')
+                : 'Nenhum quarto movimentado neste turno.';
+
+            const emailBody = [
+                `RESIDENCIAL CANTINHO (CR) - RELATÓRIO DE FECHO DE TURNO (24H)`,
+                `NIF: 5000792993 | Luanda, Angola`,
+                `------------------------------------------------------------`,
+                `Recepcionista: ${reportData.recepcionista_nome}`,
+                `Início do Turno: ${formatDateTime(reportData.inicio_turno)}`,
+                `Fecho do Turno: ${formatDateTime(reportData.fim_turno)}`,
+                `Documento PDF Gerado: ${pdfFileName}`,
+                ``,
+                `RESUMO DE QUARTOS:`,
+                `- Quartos Vendidos: ${reportData.quartos_vendidos}`,
+                `- Quartos Pagos: ${reportData.quartos_pagos} (${formatKz(reportData.valor_pagos || reportData.total_faturado)})`,
+                `- Quartos Por Pagar: ${reportData.quartos_por_pagar} (${formatKz(reportData.valor_por_pagar || 0)})`,
+                `- Quartos Deixados: ${reportData.quartos_deixados} ${reportData.quartos_deixados_lista ? `(${reportData.quartos_deixados_lista})` : ''}`,
+                ``,
+                `RESUMO FINANCEIRO:`,
+                `- TPA: ${formatKz(reportData.total_tpa)}`,
+                `- Cash: ${formatKz(reportData.total_cash)}`,
+                `- Transferência: ${formatKz(reportData.total_transferencia)}`,
+                `- TOTAL RECEBIDO: ${formatKz(reportData.total_faturado)}`,
+                ``,
+                `DETALHAMENTO DOS QUARTOS:`,
+                itemsSummary,
+                ``,
+                `OCORRÊNCIAS DO TURNO:`,
+                occText
+            ].join('\n');
+
+            try {
+                const res = await fetch(`https://formsubmit.co/ajax/${targetEmail}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        _subject: `Fecho de Turno CR - ${reportData.recepcionista_nome} (${formatDateShort(reportData.fim_turno)})`,
+                        _template: 'box',
+                        _captcha: 'false',
+                        Hotel: 'RESIDENCIAL CANTINHO (CR)',
+                        Recepcionista: reportData.recepcionista_nome,
+                        Periodo_Turno: `${formatDateTime(reportData.inicio_turno)} até ${formatDateTime(reportData.fim_turno)}`,
+                        Quartos_Vendidos: reportData.quartos_vendidos,
+                        Quartos_Pagos: `${reportData.quartos_pagos} (${formatKz(reportData.valor_pagos || reportData.total_faturado)})`,
+                        Quartos_Por_Pagar: `${reportData.quartos_por_pagar} (${formatKz(reportData.valor_por_pagar || 0)})`,
+                        Quartos_Deixados: `${reportData.quartos_deixados} ${reportData.quartos_deixados_lista ? `(${reportData.quartos_deixados_lista})` : ''}`,
+                        Total_TPA: formatKz(reportData.total_tpa),
+                        Total_Cash: formatKz(reportData.total_cash),
+                        Total_Transferencia: formatKz(reportData.total_transferencia),
+                        Total_Geral_Recebido: formatKz(reportData.total_faturado),
+                        Ocorrencias_do_Turno: occText,
+                        Relatorio_Completo: emailBody
+                    })
+                });
+                return res.ok;
+            } catch (err) {
+                return false;
+            }
+        }
+
+        function downloadExistingShiftReportPDF(shiftLogId) {
+            const log = state.closedShifts.find(l => l.id === shiftLogId);
+            if (!log) return;
+            generateShiftReportPDF(log);
+            showToast(`PDF do turno de ${log.recepcionista_nome} descarregado.`);
+        }
+
+        function openShiftReportMailClient(shiftLogId) {
+            const log = state.closedShifts.find(l => l.id === shiftLogId);
+            if (!log) return;
+            const subject = encodeURIComponent(`Fecho de Turno CR - ${log.recepcionista_nome} (${formatDateShort(log.fim_turno)})`);
+            const body = encodeURIComponent([
+                `RESIDENCIAL CANTINHO (CR) - RELATÓRIO DE FECHO DE TURNO`,
+                `Recepcionista: ${log.recepcionista_nome}`,
+                `Início: ${formatDateTime(log.inicio_turno)} | Fecho: ${formatDateTime(log.fim_turno)}`,
+                `Quartos Vendidos: ${log.quartos_vendidos}`,
+                `Quartos Pagos: ${log.quartos_pagos}`,
+                `Quartos Por Pagar: ${log.quartos_por_pagar}`,
+                `Quartos Deixados: ${log.quartos_deixados}`,
+                `TPA: ${formatKz(log.total_tpa)} | Cash: ${formatKz(log.total_cash)} | Transferência: ${formatKz(log.total_transferencia)}`,
+                `Total Recebido: ${formatKz(log.total_faturado)}`,
+                ``,
+                `Ocorrências do Turno:`,
+                log.observacoes || 'Sem ocorrências registadas.'
+            ].join('\n'));
+            window.open(`mailto:nuriomiranda12@gmail.com?subject=${subject}&body=${body}`, '_blank');
+        }
+
+        // Botão FECHAR TURNO: gera PDF, envia ao Administrador e para nuriomiranda12@gmail.com, consolida e zera perfil
         async function confirmCloseShiftAndLogout() {
             if (!currentUser) return;
-            const totals = getActiveShiftTotalsForUser(currentUser.id);
+            const btn = document.getElementById('confirmCloseShiftBtn');
+            if (btn) btn.disabled = true;
 
+            const totals = getActiveShiftTotalsForUser(currentUser.id);
+            const ocorrencias = (document.getElementById('shiftOccurrencesInput')?.value || '').trim();
+            const fimTurnoIso = new Date().toISOString();
+            const inicioTurnoIso = currentShiftStart || fimTurnoIso;
+
+            const richReportData = {
+                id: 'SHIFT-' + Date.now(),
+                recepcionista_id: currentUser.id,
+                recepcionista_nome: currentUser.nome,
+                inicio_turno: inicioTurnoIso,
+                fim_turno: fimTurnoIso,
+                quartos_vendidos: totals.soldCount,
+                quartos_pagos: totals.paidCount,
+                quartos_por_pagar: totals.unpaidCount,
+                quartos_deixados: totals.leftCount,
+                quartos_deixados_lista: totals.leftRoomNumbers.join(', '),
+                valor_pagos: totals.paidAmount,
+                valor_por_pagar: totals.unpaidAmount,
+                total_tpa: totals.tpa,
+                total_cash: totals.cash,
+                total_transferencia: totals.transfer,
+                total_faturado: totals.total,
+                observacoes: ocorrencias || 'Sem ocorrências registadas.',
+                itens_detalhados: totals.items.map(i => ({
+                    quarto_numero: i.quarto_numero,
+                    hospede_nome: i.hospede_nome,
+                    hospede_telefone: i.hospede_telefone,
+                    status_estadia: i.status_estadia,
+                    status_pagamento: i.status_pagamento,
+                    forma_pagamento: i.forma_pagamento,
+                    valor_total: i.valor_total
+                }))
+            };
+
+            // 1. Gera e faz download automático do documento PDF
+            const pdfResult = generateShiftReportPDF(richReportData);
+            const pdfFileName = pdfResult ? pdfResult.fileName : 'Fecho_Turno.pdf';
+
+            // 2. Grava para o Administrador (Supabase + Estado Local)
             if (currentUser.perfil === 'recepcionista') {
-                const shiftRecord = {
-                    recepcionista_id: currentUser.id,
-                    recepcionista_nome: currentUser.nome,
-                    inicio_turno: currentShiftStart || new Date().toISOString(),
-                    fim_turno: new Date().toISOString(),
-                    quartos_vendidos: totals.soldCount,
-                    quartos_pagos: totals.paidCount,
-                    quartos_por_pagar: totals.unpaidCount,
-                    quartos_deixados: totals.leftCount,
-                    total_tpa: totals.tpa,
-                    total_cash: totals.cash,
-                    total_transferencia: totals.transfer,
-                    total_faturado: totals.total
+                const dbPayload = {
+                    recepcionista_id: richReportData.recepcionista_id,
+                    recepcionista_nome: richReportData.recepcionista_nome,
+                    inicio_turno: richReportData.inicio_turno,
+                    fim_turno: richReportData.fim_turno,
+                    quartos_vendidos: richReportData.quartos_vendidos,
+                    quartos_pagos: richReportData.quartos_pagos,
+                    quartos_por_pagar: richReportData.quartos_por_pagar,
+                    quartos_deixados: richReportData.quartos_deixados,
+                    total_tpa: richReportData.total_tpa,
+                    total_cash: richReportData.total_cash,
+                    total_transferencia: richReportData.total_transferencia,
+                    total_faturado: richReportData.total_faturado,
+                    observacoes: richReportData.observacoes
                 };
 
                 if (isSupabaseConnected) {
-                    await supabaseClient.from('fechos_turno').insert([shiftRecord]);
+                    await supabaseClient.from('fechos_turno').insert([dbPayload]);
                     const itemIds = totals.items.map(i => i.id);
                     if (itemIds.length) {
                         await supabaseClient.from('reservas_vendas').update({ turno_fechado: true }).in('id', itemIds);
                     }
                     await pullAllFromSupabase();
                 } else {
-                    state.closedShifts.unshift({ id: 'SHIFT-' + Date.now(), ...shiftRecord });
+                    state.closedShifts.unshift(richReportData);
                     state.bookings.forEach(b => {
                         if (b.recepcionista_id === currentUser.id && !b.turno_fechado) {
                             b.turno_fechado = true;
@@ -1538,6 +2103,10 @@
                 }
             }
 
+            // 3. Dispara o envio do relatório completo para nuriomiranda12@gmail.com
+            const emailSent = await dispatchShiftReportEmail(richReportData, pdfFileName);
+
+            if (btn) btn.disabled = false;
             closeCloseShiftModal();
             currentUser = null;
             currentShiftStart = null;
@@ -1545,7 +2114,12 @@
             document.getElementById('mainAppContainer').classList.add('hidden');
             document.getElementById('mainAppContainer').classList.remove('flex');
             document.getElementById('loginScreen').classList.remove('hidden');
-            showToast('Turno fechado, estatísticas atualizadas e perfil zerado.');
+
+            showToast(
+                emailSent
+                    ? 'Turno fechado! PDF gerado, enviado ao Administrador e para nuriomiranda12@gmail.com.'
+                    : 'Turno fechado e PDF gerado! Relatório enviado ao Administrador (verifique a ligação para nuriomiranda12@gmail.com).'
+            );
         }
 
         // ==================== NAVEGAÇÃO & RELÓGIO ====================
@@ -1577,6 +2151,7 @@
         function renderAllViews() {
             if (!currentUser) return;
             renderHeaderAndSummary();
+            renderReceptionistPersonalGoal();
             renderDashboardAlerts();
             renderRoomsMap();
             renderOperationsTable();
@@ -1589,7 +2164,86 @@
             lucide.createIcons();
         }
 
-        // ==================== REGRAS DE QUARTOS & BLOQUEIO DE DUPLICIDADE ====================
+        // ==================== META MENSAL INDIVIDUAL EXCLUSIVA NA TELA DO RECEPCIONISTA ====================
+        function getMonthlyAccumulatedForReceptionist(recId) {
+            const now = new Date();
+            const isSameMonth = (isoStr) => {
+                if (!isoStr) return false;
+                const d = new Date(isoStr);
+                return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+            };
+
+            const closedMonthTotal = state.closedShifts
+                .filter(l => l.recepcionista_id === recId && isSameMonth(l.fim_turno))
+                .reduce((acc, l) => acc + (Number(l.total_faturado) || 0), 0);
+
+            const openMonthTotal = state.bookings
+                .filter(b =>
+                    b.recepcionista_id === recId &&
+                    !b.turno_fechado &&
+                    b.status_pagamento === 'pago' &&
+                    b.status_estadia !== 'cancelado' &&
+                    isSameMonth(b.criado_em)
+                )
+                .reduce((acc, b) => acc + (Number(b.valor_total) || 0), 0);
+
+            return closedMonthTotal + openMonthTotal;
+        }
+
+        function renderReceptionistPersonalGoal() {
+            const card = document.getElementById('receptionistPersonalGoalCard');
+            if (!card) return;
+
+            if (!currentUser || currentUser.perfil !== 'recepcionista') {
+                card.classList.add('hidden');
+                card.innerHTML = '';
+                return;
+            }
+
+            const recObj = state.users.find(u => u.id === currentUser.id) || currentUser;
+            const goal = Math.max(0, Number(recObj.meta_mensal_individual) || 0);
+            const achieved = getMonthlyAccumulatedForReceptionist(recObj.id);
+            const pct = goal > 0 ? Math.min(100, Math.round((achieved / goal) * 100)) : 0;
+            const reached = goal > 0 && achieved >= goal;
+
+            card.classList.remove('hidden');
+            card.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-gold-deep">
+                            Minha Meta Mensal Individual
+                        </div>
+                        <h3 class="font-bold text-base text-espresso">${recObj.nome}</h3>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-extrabold ${reached ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-950'}">
+                        ${goal > 0 ? (reached ? 'Meta Mensal Alcançada!' : `${pct}% da Meta Concluído`) : 'Meta não definida'}
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-1">
+                    <div class="p-3 rounded-xl bg-ivory border border-gold/40">
+                        <div class="text-espresso/65 font-semibold">Acumulado no Mês</div>
+                        <div class="text-base font-extrabold text-crimson mt-0.5">${formatKz(achieved)}</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-ivory border border-gold/40">
+                        <div class="text-espresso/65 font-semibold">Minha Meta Mensal</div>
+                        <div class="text-base font-extrabold text-espresso mt-0.5">${formatKz(goal)}</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-ivory border border-gold/40">
+                        <div class="text-espresso/65 font-semibold">Falta para a Meta</div>
+                        <div class="text-base font-extrabold ${reached ? 'text-emerald-700' : 'text-gold-deep'} mt-0.5">
+                            ${formatKz(Math.max(0, goal - achieved))}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full h-3 rounded-full bg-ivory-dark overflow-hidden border border-gold/40">
+                    <div class="h-full crimson-gradient transition-all duration-300" style="width: ${pct}%"></div>
+                </div>
+            `;
+        }
+
+        // ==================== HORÁRIO EXATO DE CHECK-OUT (12:00) E CHECK-IN (14:00) ====================
         function getRoomCurrentStatus(roomNumber) {
             const roomObj = state.rooms.find(r => r.numero === roomNumber);
             if (roomObj && roomObj.estado_limpeza === 'arrumar') {
@@ -1609,41 +2263,48 @@
             return { state: 'FREE', label: 'Livre', record: null, roomObj };
         }
 
-        function checkRoomConflict(roomNumber, checkInIso, checkOutIso) {
-            const status = getRoomCurrentStatus(roomNumber);
+        function getNextCheckoutForRoom(roomNumber) {
+            const active = state.bookings
+                .filter(b => b.quarto_numero === roomNumber && (b.status_estadia === 'ocupado' || b.status_estadia === 'reservado'))
+                .sort((a, b) => new Date(a.data_checkout) - new Date(b.data_checkout));
+            return active[0] || null;
+        }
 
-            if (status.state === 'OCCUPIED' && status.record) {
-                return {
-                    blocked: true,
-                    reason: `O Quarto ${roomNumber} já está VENDIDO / OCUPADO e não pode ser vendido ou reservado para outro cliente.`,
-                    details: `Hóspede Atual: ${status.record.hospede_nome} (${status.record.hospede_telefone}) • Saída prevista: ${formatDateShort(status.record.data_checkout)} às 12:00`
-                };
+        // Permite check-in/reserva no mesmo dia após o check-out (12:00), bloqueando apenas se houver sobreposição real de horário
+        function checkRoomConflict(roomNumber, newCheckInIso, newCheckOutIso) {
+            const newStart = new Date(newCheckInIso).getTime();
+            const newEnd = new Date(newCheckOutIso).getTime();
+
+            const roomObj = state.rooms.find(r => r.numero === roomNumber);
+            if (roomObj && roomObj.estado_limpeza === 'arrumar') {
+                const today14 = new Date();
+                today14.setHours(14, 0, 0, 0);
+                if (newStart <= today14.getTime()) {
+                    return {
+                        blocked: true,
+                        reason: `O Quarto ${roomNumber} foi deixado e encontra-se na zona de arrumação das camareiras antes de nova entrada hoje.`,
+                        details: `Último hóspede: ${roomObj.ultimo_hospede || '—'} • Libere após arrumação na aba Camareiras.`
+                    };
+                }
             }
-
-            if (status.state === 'LEFT') {
-                return {
-                    blocked: true,
-                    reason: `O Quarto ${roomNumber} foi recentemente DEIXADO e aguarda arrumação das camareiras antes de nova venda ou reserva.`,
-                    details: `Último hóspede: ${status.roomObj.ultimo_hospede || '—'} • Consulte a aba Camareiras.`
-                };
-            }
-
-            const newStart = new Date(checkInIso).getTime();
-            const newEnd = new Date(checkOutIso).getTime();
 
             const overlapping = state.bookings.find(b => {
                 if (b.quarto_numero !== roomNumber) return false;
                 if (b.status_estadia !== 'reservado' && b.status_estadia !== 'ocupado') return false;
-                const bStart = new Date(b.data_checkin).getTime();
-                const bEnd = new Date(b.data_checkout).getTime();
-                return (newStart < bEnd) && (newEnd > bStart);
+                const existingStart = new Date(b.data_checkin).getTime();
+                const existingEnd = new Date(b.data_checkout).getTime();
+                return (newStart < existingEnd) && (newEnd > existingStart);
             });
 
             if (overlapping) {
+                const checkoutDateObj = new Date(overlapping.data_checkout);
+                const checkoutFormatted = checkoutDateObj.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' });
+                const sameDayAfterCheckout = new Date(checkoutDateObj.getFullYear(), checkoutDateObj.getMonth(), checkoutDateObj.getDate(), 14, 0, 0);
+
                 return {
                     blocked: true,
-                    reason: `O Quarto ${roomNumber} já possui uma ${overlapping.tipo_operacao === 'reserva' ? 'RESERVA' : 'VENDA'} no período selecionado.`,
-                    details: `Cliente: ${overlapping.hospede_nome} (${overlapping.hospede_telefone}) • Período: ${formatDateShort(overlapping.data_checkin)} até ${formatDateShort(overlapping.data_checkout)}`
+                    reason: `O Quarto ${roomNumber} está ocupado/reservado por ${overlapping.hospede_nome} até ao check-out às ${formatTimeOnly(overlapping.data_checkout)} do dia ${formatDateShort(overlapping.data_checkout)}.`,
+                    details: `Check-out previsto: ${checkoutFormatted} • Novo check-in permitido a partir de ${sameDayAfterCheckout.toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })}.`
                 };
             }
 
@@ -1743,6 +2404,22 @@
             document.getElementById('nightsCountDisplay').value = `${nights} ${nights === 1 ? 'diária' : 'diárias'}`;
             document.getElementById('dailyRateInfoText').textContent = `Tarifa diária: ${formatKz(dailyRate)} × ${nights}`;
             document.getElementById('totalAmountPreview').textContent = formatKz(total);
+
+            // Aviso informativo verde caso o check-in escolhido coincida com o dia de check-out (12:00) de outra estadia
+            const noticeEl = document.getElementById('sameDayRotationNotice');
+            const matchingCheckout = state.bookings.find(b =>
+                b.quarto_numero === roomNum &&
+                (b.status_estadia === 'ocupado' || b.status_estadia === 'reservado') &&
+                toLocalDateInputValue(new Date(b.data_checkout)) === checkInStr
+            );
+
+            if (matchingCheckout) {
+                noticeEl.classList.remove('hidden');
+                noticeEl.textContent = `✓ Rotação permitida no mesmo dia: ${matchingCheckout.hospede_nome} faz check-out às ${formatTimeOnly(matchingCheckout.data_checkout)} (${formatDateShort(matchingCheckout.data_checkout)}). Novo check-in às ${HOTEL.checkInTime} (após intervalo de arrumação das camareiras 12:00–14:00).`;
+            } else {
+                noticeEl.classList.add('hidden');
+                noticeEl.textContent = '';
+            }
         }
 
         async function handleBookingSubmit(event) {
@@ -1766,7 +2443,6 @@
             const data_checkin = `${checkInDate}T${HOTEL.checkInTime}:00`;
             const data_checkout = `${checkOutDate}T${HOTEL.checkOutTime}:00`;
 
-            // Regra 1: Bloqueio de quartos vendidos/reservados com caixa de diálogo explicativa
             const conflict = checkRoomConflict(quarto_numero, data_checkin, data_checkout);
             if (conflict.blocked) {
                 showConflictDialog(conflict);
@@ -1808,8 +2484,8 @@
                     if (error.code === '23P01' || (error.message && error.message.includes('impedir_overbooking_quarto'))) {
                         showConflictDialog({
                             blocked: true,
-                            reason: `O Quarto ${quarto_numero} acabou de ser vendido ou reservado por outro posto de recepção para estas datas.`,
-                            details: 'Atualize o mapa de quartos para verificar a disponibilidade atual.'
+                            reason: `O Quarto ${quarto_numero} já está ocupado ou reservado neste horário.`,
+                            details: `Check-out padrão: ${HOTEL.checkOutTime} • Check-in padrão: ${HOTEL.checkInTime}.`
                         });
                     } else {
                         showToast('Erro ao gravar no Supabase: ' + error.message);
@@ -1842,6 +2518,16 @@
                     blocked: true,
                     reason: `O Quarto ${rec.quarto_numero} ainda está na lista de arrumação das camareiras.`,
                     details: `Marque o Quarto ${rec.quarto_numero} como arrumado na aba Camareiras antes de efetuar o check-in.`
+                });
+                return;
+            }
+
+            const alreadyOccupied = state.bookings.find(b => b.quarto_numero === rec.quarto_numero && b.status_estadia === 'ocupado' && b.id !== rec.id);
+            if (alreadyOccupied) {
+                showConflictDialog({
+                    blocked: true,
+                    reason: `O Quarto ${rec.quarto_numero} ainda está ocupado por ${alreadyOccupied.hospede_nome}.`,
+                    details: `Efetue primeiro o check-out ("Deixar Quarto") às ${formatTimeOnly(alreadyOccupied.data_checkout)} e a arrumação.`
                 });
                 return;
             }
@@ -1888,13 +2574,11 @@
             showToast(`Pagamento liquidado para o Quarto ${rec.quarto_numero}.`);
         }
 
-        // Regra 2: Todo quarto vendido e deixado vai para a zona de consulta das camareiras
         async function leaveRoomForHousekeeping(recordId) {
             const rec = state.bookings.find(b => b.id === recordId);
             if (!rec) return;
 
             if (isSupabaseConnected) {
-                // O trigger trg_estado_quarto_checkout no Supabase muda automaticamente o quarto para 'arrumar'
                 const { error } = await supabaseClient
                     .from('reservas_vendas')
                     .update({ status_estadia: 'deixado' })
@@ -1943,7 +2627,7 @@
             showToast(`Quarto ${roomNumber} marcado como arrumado e disponível.`);
         }
 
-        // ==================== ALERTAS PROGRESSIVOS (48h, 24h, 12h, 6h, 3h, 2h, 1h30) ====================
+        // ==================== ALERTAS PROGRESSIVOS SUPREMOS (SOBREPÕEM TUDO + SOM CONTÍNUO) ====================
         function getDueMilestoneForBooking(booking) {
             if (!booking || booking.status_estadia !== 'reservado') return null;
             const checkInMs = new Date(booking.data_checkin).getTime();
@@ -1970,7 +2654,7 @@
 
             renderDashboardAlerts(dueList);
 
-            const modalHidden = document.getElementById('alertPopupModal').classList.contains('hidden');
+            const modalHidden = document.getElementById('modalAlertaReserva').classList.contains('hidden');
             if (!modalHidden) return;
 
             const candidate = dueList.find(item => {
@@ -1992,72 +2676,170 @@
             document.getElementById('alertPopupDates').textContent = `Check-in: ${formatDateTime(booking.data_checkin)} | Check-out: ${formatDateTime(booking.data_checkout)}`;
             document.getElementById('alertPopupPayment').textContent = `Total: ${formatKz(booking.valor_total)} (${booking.forma_pagamento || '—'} • ${booking.status_pagamento === 'pago' ? 'Pago' : 'Por Pagar'})`;
 
-            document.getElementById('alertPopupModal').classList.remove('hidden');
-            playAlertChime();
+            // Move o modal para o final absoluto do <body> para sobrepor tudo no DOM
+            const modalAlerta = document.getElementById('modalAlertaReserva');
+            document.body.appendChild(modalAlerta);
+            modalAlerta.classList.remove('hidden');
+
+            try { window.focus(); } catch (e) {}
+
+            // Notificação nativa do Sistema Operativo com requireInteraction: true
+            if ('Notification' in window) {
+                if (Notification.permission === 'default') {
+                    Notification.requestPermission().catch(() => {});
+                } else if (Notification.permission === 'granted') {
+                    try {
+                        new Notification(`⚠️ ALERTA DE RESERVA (${milestone.text}) - QUARTO ${booking.quarto_numero}`, {
+                            body: `Hóspede: ${booking.hospede_nome} (${booking.hospede_telefone}). Confirme a leitura na recepção!`,
+                            requireInteraction: true
+                        });
+                    } catch (e) {}
+                }
+            }
+
+            startContinuousAlarm();
             lucide.createIcons();
         }
 
+        function triggerTestAlertModal() {
+            unlockAudioContext();
+            const nowIso = new Date().toISOString();
+            const sampleBooking = {
+                id: 'TEST-ALARM-' + Date.now(),
+                quarto_numero: '205',
+                hospede_nome: 'Teste de Alarme da Recepção',
+                hospede_telefone: '+244 940 996 882',
+                data_checkin: nowIso,
+                data_checkout: nowIso,
+                valor_total: 60000,
+                forma_pagamento: 'TPA',
+                status_pagamento: 'pago',
+                isTestAlert: true
+            };
+            openAlertPopup(sampleBooking, { label: 'TESTE', text: 'Alarme Contínuo', minutes: 0 });
+        }
+
         function snoozeCurrentAlert() {
-            if (!activeAlertItem) return;
-            const key = `${activeAlertItem.booking.id}_${activeAlertItem.milestone.label}`;
-            snoozedAlerts[key] = Date.now() + (10 * 60 * 1000);
+            stopContinuousAlarm();
+            if (activeAlertItem && !activeAlertItem.booking.isTestAlert) {
+                const key = `${activeAlertItem.booking.id}_${activeAlertItem.milestone.label}`;
+                snoozedAlerts[key] = Date.now() + (10 * 60 * 1000);
+            }
             activeAlertItem = null;
-            document.getElementById('alertPopupModal').classList.add('hidden');
-            showToast('Alerta adiado por 10 minutos.');
+            document.getElementById('modalAlertaReserva').classList.add('hidden');
+            showToast('Alarme silenciado e alerta adiado por 10 minutos.');
         }
 
         async function acknowledgeCurrentAlert() {
-            if (!activeAlertItem) return;
-            const rec = state.bookings.find(b => b.id === activeAlertItem.booking.id);
-            if (rec) {
-                const updatedList = Array.from(new Set([...(rec.alertas_confirmados || []), activeAlertItem.milestone.label]));
-                if (isSupabaseConnected) {
-                    await supabaseClient
-                        .from('reservas_vendas')
-                        .update({ alertas_confirmados: updatedList })
-                        .eq('id', rec.id);
-                    await pullAllFromSupabase();
-                } else {
-                    rec.alertas_confirmados = updatedList;
-                    saveLocalFallbackState();
+            stopContinuousAlarm();
+            if (activeAlertItem && !activeAlertItem.booking.isTestAlert) {
+                const rec = state.bookings.find(b => b.id === activeAlertItem.booking.id);
+                if (rec) {
+                    const updatedList = Array.from(new Set([...(rec.alertas_confirmados || []), activeAlertItem.milestone.label]));
+                    if (isSupabaseConnected) {
+                        await supabaseClient
+                            .from('reservas_vendas')
+                            .update({ alertas_confirmados: updatedList })
+                            .eq('id', rec.id);
+                        await pullAllFromSupabase();
+                    } else {
+                        rec.alertas_confirmados = updatedList;
+                        saveLocalFallbackState();
+                    }
                 }
             }
             activeAlertItem = null;
-            document.getElementById('alertPopupModal').classList.add('hidden');
+            document.getElementById('modalAlertaReserva').classList.add('hidden');
             renderAllViews();
-            showToast('Alerta confirmado pela recepção.');
+            showToast('Alarme silenciado e leitura confirmada pela recepção.');
         }
 
         function toggleSound() {
             soundEnabled = !soundEnabled;
             document.getElementById('toggleSoundBtn').textContent = soundEnabled ? 'Som: Ligado' : 'Som: Desligado';
-            showToast(soundEnabled ? 'Campainha de alerta ativada.' : 'Campainha de alerta silenciada.');
+            if (!soundEnabled) {
+                stopContinuousAlarm();
+            } else if (!document.getElementById('modalAlertaReserva').classList.contains('hidden')) {
+                startContinuousAlarm();
+            }
+            showToast(soundEnabled ? 'Alarme sonoro ativado.' : 'Alarme sonoro silenciado.');
         }
 
-        function testAlertSound() {
-            playAlertChime();
-            showToast('A reproduzir som de alerta da recepção.');
-        }
-
-        function playAlertChime() {
+        // Dispara um pulso agressivo de sirene (ondas quadrada + dente de serra entre 980 Hz e 1480 Hz)
+        function playAggressiveAlarmCycle() {
             if (!soundEnabled) return;
             try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                const ctx = new AudioCtx();
-                [880, 1174.66, 880].forEach((freq, idx) => {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.value = freq;
-                    gain.gain.setValueAtTime(0.14, ctx.currentTime + idx * 0.16);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.14);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(ctx.currentTime + idx * 0.16);
-                    osc.stop(ctx.currentTime + idx * 0.16 + 0.15);
+                unlockAudioContext();
+                if (!sharedAudioCtx) return;
+
+                const now = sharedAudioCtx.currentTime;
+                const steps = [
+                    { freq: 980, start: 0.00, dur: 0.14 },
+                    { freq: 1480, start: 0.15, dur: 0.14 },
+                    { freq: 980, start: 0.30, dur: 0.14 },
+                    { freq: 1480, start: 0.45, dur: 0.14 },
+                    { freq: 980, start: 0.60, dur: 0.14 },
+                    { freq: 1480, start: 0.75, dur: 0.22 }
+                ];
+
+                steps.forEach(step => {
+                    const oscSquare = sharedAudioCtx.createOscillator();
+                    const oscSaw = sharedAudioCtx.createOscillator();
+                    const masterGain = sharedAudioCtx.createGain();
+
+                    oscSquare.type = 'square';
+                    oscSaw.type = 'sawtooth';
+                    oscSquare.frequency.setValueAtTime(step.freq, now + step.start);
+                    oscSaw.frequency.setValueAtTime(step.freq * 1.005, now + step.start);
+
+                    masterGain.gain.setValueAtTime(0.001, now + step.start);
+                    masterGain.gain.linearRampToValueAtTime(0.45, now + step.start + 0.015);
+                    masterGain.gain.setValueAtTime(0.45, now + step.start + step.dur - 0.02);
+                    masterGain.gain.exponentialRampToValueAtTime(0.001, now + step.start + step.dur);
+
+                    oscSquare.connect(masterGain);
+                    oscSaw.connect(masterGain);
+                    masterGain.connect(sharedAudioCtx.destination);
+
+                    oscSquare.start(now + step.start);
+                    oscSaw.start(now + step.start);
+                    oscSquare.stop(now + step.start + step.dur + 0.01);
+                    oscSaw.stop(now + step.start + step.dur + 0.01);
+
+                    activeOscillators.push(oscSquare, oscSaw);
+                    oscSquare.onended = () => {
+                        activeOscillators = activeOscillators.filter(o => o !== oscSquare && o !== oscSaw);
+                    };
                 });
             } catch (e) {}
+        }
+
+        function startContinuousAlarm() {
+            stopContinuousAlarm();
+            if (!soundEnabled) return;
+            playAggressiveAlarmCycle();
+            alarmLoopIntervalId = setInterval(() => {
+                const modalOpen = !document.getElementById('modalAlertaReserva').classList.contains('hidden');
+                if (!modalOpen || !soundEnabled) {
+                    stopContinuousAlarm();
+                    return;
+                }
+                playAggressiveAlarmCycle();
+            }, 1100);
+        }
+
+        function stopContinuousAlarm() {
+            if (alarmLoopIntervalId) {
+                clearInterval(alarmLoopIntervalId);
+                alarmLoopIntervalId = null;
+            }
+            activeOscillators.forEach(osc => {
+                try {
+                    osc.stop();
+                    osc.disconnect();
+                } catch (e) {}
+            });
+            activeOscillators = [];
         }
 
         // ==================== RENDERIZAÇÃO DAS TELAS ====================
@@ -2128,7 +2910,7 @@
                                 <span class="text-xs font-semibold text-espresso/75">• Tel: ${res.hospede_telefone}</span>
                             </div>
                             <div class="text-[11px] text-espresso/75">
-                                Check-in: <strong>${formatDateShort(res.data_checkin)} (14:00)</strong> • Check-out: <strong>${formatDateShort(res.data_checkout)} (12:00)</strong> • ${formatKz(res.valor_total)} (${res.status_pagamento === 'pago' ? 'Pago' : 'Por Pagar'})
+                                Check-in: <strong>${formatDateShort(res.data_checkin)} (${HOTEL.checkInTime})</strong> • Check-out: <strong>${formatDateShort(res.data_checkout)} (${HOTEL.checkOutTime})</strong> • ${formatKz(res.valor_total)} (${res.status_pagamento === 'pago' ? 'Pago' : 'Por Pagar'})
                             </div>
                             <div class="flex flex-wrap gap-1 pt-1">
                                 ${ALERT_MILESTONES.map(m => {
@@ -2167,6 +2949,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                             ${floorRooms.map(room => {
                                 const info = getRoomCurrentStatus(room.numero);
+                                const nextCheckout = getNextCheckoutForRoom(room.numero);
                                 const matchesSearch = !query ||
                                     room.numero.toLowerCase().includes(query) ||
                                     (info.record && (
@@ -2196,7 +2979,17 @@
                                                 <div class="mt-2 p-2 rounded-xl bg-ivory text-[11px] space-y-0.5">
                                                     <div class="font-bold text-espresso">${info.record.hospede_nome}</div>
                                                     <div class="text-espresso/75">Tel: ${info.record.hospede_telefone}</div>
-                                                    <div class="text-espresso/70">Saída: ${formatDateShort(info.record.data_checkout)} (12:00)</div>
+                                                    <div class="text-crimson font-semibold">Check-out: ${formatDateShort(info.record.data_checkout)} às ${formatTimeOnly(info.record.data_checkout)}</div>
+                                                </div>
+                                            ` : ''}
+                                            ${nextCheckout && !info.record ? `
+                                                <div class="mt-2 p-2 rounded-xl bg-amber-50/80 text-[11px] text-amber-950 font-semibold">
+                                                    Check-out previsto: ${formatDateShort(nextCheckout.data_checkout)} às ${formatTimeOnly(nextCheckout.data_checkout)}
+                                                </div>
+                                            ` : ''}
+                                            ${nextCheckout ? `
+                                                <div class="mt-1.5 text-[10px] font-bold text-gold-deep">
+                                                    Próximo check-in após saída: ${formatDateShort(nextCheckout.data_checkout)} às ${HOTEL.checkInTime}
                                                 </div>
                                             ` : ''}
                                             ${info.state === 'LEFT' ? `
@@ -2217,8 +3010,11 @@
                                                 </button>
                                             ` : ''}
                                             ${info.state === 'RESERVED' && info.record ? `
-                                                <button type="button" onclick="doCheckInReservation('${info.record.id}')" class="w-full py-1.5 px-2.5 rounded-lg gold-gradient text-espresso text-[11px] font-bold cursor-pointer">
-                                                    Efetuar Check-in
+                                                <button type="button" onclick="doCheckInReservation('${info.record.id}')" class="flex-1 py-1.5 px-2 rounded-lg gold-gradient text-espresso text-[11px] font-bold cursor-pointer">
+                                                    Check-in
+                                                </button>
+                                                <button type="button" onclick="openBookingModal('reserva', '${room.numero}')" class="flex-1 py-1.5 px-2 rounded-lg border border-gold bg-ivory text-espresso text-[11px] font-bold cursor-pointer">
+                                                    + Reserva
                                                 </button>
                                             ` : ''}
                                             ${info.state === 'LEFT' ? `
@@ -2291,7 +3087,7 @@
                         </td>
                         <td class="p-3.5">
                             <div class="font-bold">${b.tipo_operacao === 'venda' ? 'Venda' : 'Reserva'} • ${b.noites}d</div>
-                            <div class="text-espresso/70">${formatDateShort(b.data_checkin)} → ${formatDateShort(b.data_checkout)}</div>
+                            <div class="text-espresso/70">${formatDateShort(b.data_checkin)} (${HOTEL.checkInTime}) → ${formatDateShort(b.data_checkout)} (${HOTEL.checkOutTime})</div>
                         </td>
                         <td class="p-3.5">
                             <div class="font-extrabold text-crimson">${formatKz(b.valor_total)}</div>
@@ -2369,11 +3165,22 @@
         }
 
         // ==================== CALENDÁRIO DE TURNOS 24H + 2 DIAS DE FOLGA ====================
+        function populateScheduleStartDaySelect() {
+            const sel = document.getElementById('scheduleStartDaySelect');
+            if (!sel) return;
+            const opts = [];
+            for (let d = 1; d <= 31; d++) {
+                opts.push(`<option value="${d}">Início: Dia ${d}</option>`);
+            }
+            sel.innerHTML = opts.join('');
+        }
+
         async function generate24x48MonthSchedule() {
             if (!currentUser || currentUser.perfil !== 'admin') return;
             const pickerVal = document.getElementById('scheduleMonthPicker').value;
             if (!pickerVal) return;
 
+            const startDay = parseInt(document.getElementById('scheduleStartDaySelect')?.value || '1', 10);
             const [yStr, mStr] = pickerVal.split('-');
             const year = parseInt(yStr, 10);
             const monthIdx = parseInt(mStr, 10) - 1;
@@ -2388,7 +3195,8 @@
             const rowsToUpsert = [];
             for (let d = 1; d <= daysInMonth; d++) {
                 const dateKey = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                const chosen = recs[Math.floor((d - 1) / 3) % recs.length];
+                const offset = ((d - startDay) % 3 + 3) % 3;
+                const chosen = recs[offset % recs.length];
                 const row = {
                     data_servico: dateKey,
                     recepcionista_id: chosen.id,
@@ -2407,7 +3215,7 @@
             }
 
             renderScheduleCalendar();
-            showToast('Escala 24h (08:00–08:00) + 2 dias de folga gerada.');
+            showToast(`Escala 24h (08:00–08:00) + 2 dias de folga gerada a partir do dia ${startDay}.`);
         }
 
         async function cycleDayScheduleUser(dateKey) {
@@ -2516,7 +3324,6 @@
         }
 
         function getReceptionistStatsForPeriod(recId, period) {
-            // Estatísticas contabilizam EXCLUSIVAMENTE os turnos formalmente fechados
             const logs = state.closedShifts.filter(l => l.recepcionista_id === recId && isWithinPeriod(l.fim_turno, period));
             let total = 0, tpa = 0, cash = 0, transfer = 0, shiftsClosed = logs.length;
             let paidRooms = 0, unpaidRooms = 0, leftRooms = 0;
@@ -2609,7 +3416,6 @@
                 </div>
             `;
 
-            // Resumo informativo de turnos ainda em aberto (não somados às estatísticas fechadas)
             const openShiftsSummary = recs.map(rec => {
                 const openTotals = getActiveShiftTotalsForUser(rec.id);
                 return { nome: rec.nome, total: openTotals.total, count: openTotals.soldCount };
@@ -2644,6 +3450,65 @@
                     </div>
                 `;
             }).join('');
+
+            // Renderiza a lista de relatórios de fecho de turno com ocorrências e botão de PDF para o Administrador
+            const reportsContainer = document.getElementById('adminShiftReportsList');
+            if (reportsContainer) {
+                if (!state.closedShifts.length) {
+                    reportsContainer.innerHTML = `<div class="p-4 rounded-xl bg-ivory text-espresso/65 text-xs font-medium">Nenhum fecho de turno registado até ao momento.</div>`;
+                } else {
+                    reportsContainer.innerHTML = state.closedShifts.map(log => `
+                        <div class="p-4 rounded-2xl bg-ivory border border-gold/60 space-y-2.5 text-xs">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <span class="font-extrabold text-sm text-crimson">${log.recepcionista_nome}</span>
+                                    <span class="text-espresso/75 ml-2">• Fecho em <strong>${formatDateTime(log.fim_turno)}</strong></span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" onclick="downloadExistingShiftReportPDF('${log.id}')"
+                                        class="px-3 py-1.5 rounded-xl crimson-gradient text-white font-bold text-[11px] flex items-center gap-1.5 cursor-pointer">
+                                        <i data-lucide="file-down" class="w-3.5 h-3.5 text-gold-light"></i>
+                                        Baixar PDF
+                                    </button>
+                                    <button type="button" onclick="openShiftReportMailClient('${log.id}')"
+                                        class="px-3 py-1.5 rounded-xl gold-gradient text-espresso font-bold text-[11px] flex items-center gap-1.5 cursor-pointer">
+                                        <i data-lucide="mail" class="w-3.5 h-3.5 text-crimson"></i>
+                                        Reenviar E-mail
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
+                                <div class="p-2 rounded-xl bg-white border border-gold/40">
+                                    <div class="text-[10px] text-espresso/65 font-bold">Vendidos</div>
+                                    <div class="font-extrabold text-espresso">${log.quartos_vendidos || 0}</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-white border border-emerald-200">
+                                    <div class="text-[10px] text-emerald-800 font-bold">Pagos</div>
+                                    <div class="font-extrabold text-emerald-700">${log.quartos_pagos || 0}</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-white border border-amber-200">
+                                    <div class="text-[10px] text-amber-800 font-bold">Por Pagar</div>
+                                    <div class="font-extrabold text-amber-700">${log.quartos_por_pagar || 0}</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-white border border-purple-200">
+                                    <div class="text-[10px] text-purple-800 font-bold">Deixados</div>
+                                    <div class="font-extrabold text-purple-700">${log.quartos_deixados || 0}</div>
+                                </div>
+                                <div class="p-2 rounded-xl bg-white border border-gold col-span-2 sm:col-span-1">
+                                    <div class="text-[10px] text-gold-deep font-bold">Total Recebido</div>
+                                    <div class="font-extrabold text-crimson">${formatKz(log.total_faturado)}</div>
+                                </div>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-white border border-crimson/25">
+                                <div class="text-[10px] font-extrabold uppercase text-crimson mb-0.5">Ocorrências do Turno:</div>
+                                <div class="text-espresso/90 whitespace-pre-line">${log.observacoes || 'Sem ocorrências registadas.'}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
         }
 
         // ==================== ADMINISTRAÇÃO & EQUIPA ====================
@@ -2849,6 +3714,12 @@
             if (!isoStr) return '—';
             const d = new Date(isoStr);
             return d.toLocaleDateString('pt-PT');
+        }
+
+        function formatTimeOnly(isoStr) {
+            if (!isoStr) return '--:--';
+            const d = new Date(isoStr);
+            return d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
         }
 
         function formatDateTime(isoStr) {
