@@ -60,6 +60,22 @@
             background: linear-gradient(135deg, #6E0000 0%, #9B0000 50%, #B81414 100%);
         }
 
+        .cr-emblem-ring {
+            background: conic-gradient(from 35deg, #8A610C, #F9ECBA, #C69528, #FFF7D6, #9E7416, #F5E197, #8A610C);
+            box-shadow: 0 8px 20px -4px rgba(155, 0, 0, 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.85);
+        }
+
+        .cr-emblem-inner {
+            background: radial-gradient(circle at 35% 28%, #FFFDF7 0%, #F8E8AD 55%, #DFB546 100%);
+            box-shadow: inset 0 2px 6px rgba(138, 97, 12, 0.45);
+        }
+
+        .cr-monogram {
+            font-family: 'Cinzel', serif;
+            color: #9B0000;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 4px rgba(110, 0, 0, 0.25);
+        }
+
         /* Sobreposição absoluta acima de qualquer janela, modal ou ecrã de login */
         #modalAlertaReserva {
             position: fixed !important;
@@ -116,40 +132,11 @@
         <div class="w-full max-w-md bg-ivory-light border-2 border-gold rounded-3xl shadow-2xl overflow-hidden my-auto">
             <!-- Cabeçalho com Brasão CR em SVG Vetorial -->
             <div class="crimson-gradient px-6 py-6 text-center text-white relative">
-                <div class="mx-auto w-28 h-32 mb-2 flex items-center justify-center">
-                    <svg viewBox="0 0 220 260" class="w-full h-full drop-shadow-lg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Brasão Residencial Cantinho CR">
-                        <defs>
-                            <linearGradient id="goldMetalLogin" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#8A610C"/>
-                                <stop offset="25%" stop-color="#FFF2B2"/>
-                                <stop offset="50%" stop-color="#D4AF37"/>
-                                <stop offset="75%" stop-color="#FFF7D1"/>
-                                <stop offset="100%" stop-color="#8A610C"/>
-                            </linearGradient>
-                            <radialGradient id="ivoryShieldLogin" cx="40%" cy="30%" r="70%">
-                                <stop offset="0%" stop-color="#FFFDF8"/>
-                                <stop offset="70%" stop-color="#F7E7B4"/>
-                                <stop offset="100%" stop-color="#DFB84B"/>
-                            </radialGradient>
-                        </defs>
-                        <!-- Coroa Clássica Superior -->
-                        <path d="M72 34 L82 16 L96 28 L110 10 L124 28 L138 16 L148 34 Z" fill="url(#goldMetalLogin)" stroke="#5E3F04" stroke-width="1.5"/>
-                        <circle cx="82" cy="14" r="3" fill="#FFF7D1"/>
-                        <circle cx="110" cy="8" r="3.5" fill="#FFF7D1"/>
-                        <circle cx="138" cy="14" r="3" fill="#FFF7D1"/>
-                        <rect x="74" y="34" width="72" height="6" rx="3" fill="url(#goldMetalLogin)" stroke="#5E3F04" stroke-width="1"/>
-                        <!-- Moldura Oval Dourada -->
-                        <ellipse cx="110" cy="142" rx="78" ry="102" fill="url(#goldMetalLogin)" stroke="#634306" stroke-width="2.5"/>
-                        <ellipse cx="110" cy="142" rx="68" ry="91" fill="url(#ivoryShieldLogin)" stroke="#9E7416" stroke-width="2"/>
-                        <ellipse cx="110" cy="142" rx="61" ry="83" fill="none" stroke="#9B0000" stroke-width="1.2" stroke-dasharray="4 3"/>
-                        <!-- Ornamentos Clássicos -->
-                        <path d="M52 142 C42 125, 42 159, 52 142" fill="none" stroke="#9E7416" stroke-width="2"/>
-                        <path d="M168 142 C178 125, 178 159, 168 142" fill="none" stroke="#9E7416" stroke-width="2"/>
-                        <!-- Monograma CR Entrelaçado -->
-                        <text x="96" y="158" text-anchor="middle" font-family="Cinzel, serif" font-weight="800" font-size="64" fill="#9B0000" stroke="#5E0000" stroke-width="1">C</text>
-                        <text x="128" y="168" text-anchor="middle" font-family="Cinzel, serif" font-weight="800" font-size="64" fill="#9B0000" stroke="#F7E7B4" stroke-width="1.2">R</text>
-                        <text x="110" y="204" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="10" letter-spacing="3" fill="#6E0000">CANTINHO</text>
-                    </svg>
+                <div class="mx-auto w-24 h-28 rounded-full cr-emblem-ring p-1.5 mb-3">
+                    <div class="w-full h-full rounded-full cr-emblem-inner flex flex-col items-center justify-center border border-gold-deep/40">
+                        <span class="cr-monogram font-extrabold text-3xl leading-none tracking-tight">CR</span>
+                        <span class="text-[8px] font-extrabold tracking-widest text-crimson uppercase mt-0.5">Cantinho</span>
+                    </div>
                 </div>
                 <h1 class="font-display font-extrabold text-xl tracking-wider text-gold-light uppercase">
                     RESIDENCIAL CANTINHO
@@ -252,22 +239,11 @@
             <div>
                 <!-- Marca Residencial Cantinho com Brasão Vetorial -->
                 <div class="p-4 border-b border-gold/50 flex items-center gap-3 bg-ivory">
-                    <div class="w-12 h-14 shrink-0 flex items-center justify-center">
-                        <svg viewBox="0 0 220 260" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <defs>
-                                <linearGradient id="goldMetalSide" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#8A610C"/>
-                                    <stop offset="30%" stop-color="#FFF2B2"/>
-                                    <stop offset="60%" stop-color="#D4AF37"/>
-                                    <stop offset="100%" stop-color="#8A610C"/>
-                                </linearGradient>
-                            </defs>
-                            <path d="M72 34 L82 16 L96 28 L110 10 L124 28 L138 16 L148 34 Z" fill="url(#goldMetalSide)"/>
-                            <ellipse cx="110" cy="142" rx="78" ry="102" fill="url(#goldMetalSide)"/>
-                            <ellipse cx="110" cy="142" rx="66" ry="88" fill="#FFFDF8" stroke="#9E7416" stroke-width="2"/>
-                            <text x="95" y="158" text-anchor="middle" font-family="Cinzel, serif" font-weight="800" font-size="64" fill="#9B0000">C</text>
-                            <text x="129" y="168" text-anchor="middle" font-family="Cinzel, serif" font-weight="800" font-size="64" fill="#9B0000">R</text>
-                        </svg>
+                    <div class="w-12 h-14 rounded-full cr-emblem-ring p-1 shrink-0">
+                        <div class="w-full h-full rounded-full cr-emblem-inner flex flex-col items-center justify-center">
+                            <span class="cr-monogram font-extrabold text-base leading-none">CR</span>
+                            <span class="text-[6px] font-extrabold text-crimson uppercase">Cantinho</span>
+                        </div>
                     </div>
                     <div class="min-w-0">
                         <div class="font-display font-extrabold text-sm text-crimson leading-tight truncate">
@@ -739,7 +715,7 @@
                             <div>
                                 <h3 class="font-bold text-base text-crimson flex items-center gap-2">
                                     <i data-lucide="file-text" class="w-5 h-5"></i>
-                                    Relatórios de Fecho de Turno & Ocorrências (Enviados também para nuriomiranda12@gmail.com)
+                                    Relatórios de Fecho de Turno & Ocorrências (Enviados ao Administrador)
                                 </h3>
                                 <p class="text-xs text-espresso/70">Registos consolidados com quartos vendidos, pagos, por pagar, deixados, ocorrências e PDF.</p>
                             </div>
@@ -930,7 +906,7 @@
                         Cancelar
                     </button>
                     <button type="submit" id="bookingSubmitPrimaryBtn"
-                        class="px-6 py-2.5 rounded-xl crimson-gradient hover:opacity-95 text-white font-extrabold text-sm flex items-center gap-2 shadow-md cursor-pointer">
+                        class="px-5 py-2.5 rounded-xl crimson-gradient hover:opacity-95 text-white font-extrabold flex items-center gap-1.5 shadow-md cursor-pointer">
                         <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-light"></i>
                         <span id="bookingSubmitPrimaryLabel">Confirmar Venda</span>
                     </button>
@@ -939,34 +915,72 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: CONFIRMAÇÃO OBRIGATÓRIA DE VENDA / RESERVA (RODAPÉ FIXO) ==================== -->
-    <div id="bookingConfirmationModal" class="hidden fixed inset-0 z-[72] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <!-- ==================== MODAL: CONFIRMAÇÃO DE VENDA / RESERVA ==================== -->
+    <div id="bookingConfirmationModal" class="hidden fixed inset-0 z-[70] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-ivory-light border-2 border-gold rounded-3xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
             <div class="crimson-gradient px-5 py-4 text-white flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2">
-                    <i data-lucide="badge-check" class="w-5 h-5 text-gold-light"></i>
-                    <h3 class="font-extrabold text-base uppercase tracking-wide">Confirmação de Venda / Reserva</h3>
+                    <i data-lucide="clipboard-check" class="w-5 h-5 text-gold-light"></i>
+                    <h3 class="font-extrabold text-base">Confirmar Venda / Reserva</h3>
                 </div>
                 <button type="button" onclick="closeBookingConfirmationModal()" class="text-white/80 hover:text-white cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="p-5 space-y-4 text-xs overflow-y-auto flex-1">
-                <p class="text-espresso/85 font-semibold">
-                    Confira atentamente todos os dados abaixo antes de gravar definitivamente no sistema do <strong>Residencial Cantinho</strong>:
-                </p>
-
-                <div id="bookingConfirmationSummaryBox" class="p-4 rounded-2xl bg-ivory border-2 border-gold space-y-2 text-xs"></div>
+            <div class="p-5 space-y-3 text-xs overflow-y-auto flex-1">
+                <p class="font-bold text-espresso">Verifique os dados antes de gravar definitivamente no sistema:</p>
+                <div id="bookingConfirmationSummaryBox" class="p-4 rounded-2xl bg-ivory border border-gold space-y-1.5 font-semibold text-espresso"></div>
             </div>
-            <div class="shrink-0 border-t border-[#D4AF37]/40 bg-[#F7F2E4] px-6 py-4 flex flex-wrap items-center justify-end gap-3 text-xs">
+            <div class="shrink-0 border-t border-[#D4AF37]/40 bg-[#F7F2E4] px-6 py-4 flex items-center justify-end gap-3 text-xs">
                 <button type="button" onclick="closeBookingConfirmationModal()"
-                    class="px-4 py-2.5 rounded-xl border border-gold bg-white hover:bg-ivory-dark font-bold text-espresso cursor-pointer">
+                    class="px-4 py-2.5 rounded-xl border border-gold bg-white font-bold text-espresso cursor-pointer">
                     Voltar e Corrigir
                 </button>
-                <button type="button" id="confirmSaveBookingBtn" onclick="executeConfirmedBookingSave()"
-                    class="px-6 py-2.5 rounded-xl crimson-gradient hover:opacity-95 text-white font-extrabold flex items-center gap-1.5 shadow-md cursor-pointer">
-                    <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-light"></i>
+                <button type="button" onclick="executeConfirmedBookingSave()"
+                    class="px-5 py-2.5 rounded-xl crimson-gradient text-white font-extrabold shadow-md cursor-pointer">
                     Confirmar e Gravar Registo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: FECHO DE TURNO 24H + OCORRÊNCIAS + PDF ==================== -->
+    <div id="closeShiftModal" class="hidden fixed inset-0 z-[72] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-ivory-light border-2 border-gold rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="crimson-gradient px-5 py-4 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="file-check-2" class="w-5 h-5 text-gold-light"></i>
+                    <h3 class="font-extrabold text-base">Fecho de Turno 24h — Relatório Oficial & PDF</h3>
+                </div>
+                <button type="button" onclick="closeCloseShiftModal()" class="text-white/80 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-xs overflow-y-auto flex-1">
+                <div id="shiftSummaryBox" class="space-y-3"></div>
+
+                <div class="space-y-1.5">
+                    <label for="shiftOccurrencesInput" class="block font-extrabold uppercase text-crimson text-[11px]">
+                        Ocorrências & Observações do Turno (Para o Administrador)
+                    </label>
+                    <textarea id="shiftOccurrencesInput" rows="4"
+                        placeholder="Descreva aqui qualquer ocorrência do turno, avarias nos quartos, entregas de chaves, pedidos especiais de hóspedes ou notas para a gerência..."
+                        class="w-full p-3.5 rounded-2xl border-2 border-gold bg-white font-medium text-espresso focus:outline-none focus:ring-2 focus:ring-crimson"></textarea>
+                </div>
+
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-semibold">
+                    Ao confirmar, o sistema gerará automaticamente o documento <strong>PDF oficial</strong> com todos os dados, enviará o relatório para o painel do <strong>Administrador</strong> e encerrará o turno atual.
+                </div>
+            </div>
+            <div class="shrink-0 border-t border-[#D4AF37]/40 bg-[#F7F2E4] px-6 py-4 flex flex-wrap items-center justify-end gap-3 text-xs">
+                <button type="button" onclick="closeCloseShiftModal()"
+                    class="px-4 py-2.5 rounded-xl border border-gold bg-white font-bold text-espresso cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="button" onclick="confirmCloseShiftAndLogout()"
+                    class="px-5 py-2.5 rounded-xl crimson-gradient text-white font-extrabold flex items-center gap-1.5 shadow-md cursor-pointer">
+                    <i data-lucide="file-down" class="w-4 h-4 text-gold-light"></i>
+                    Confirmar Fecho e Gerar PDF
                 </button>
             </div>
         </div>
@@ -1184,7 +1198,6 @@
             name: 'RESIDENCIAL CANTINHO',
             nif: '5000792993',
             email: 'geral.cantodorepouso@hotmail.com',
-            reportRecipientEmail: 'nuriomiranda12@gmail.com',
             phone: '+244 940 996 882',
             whatsappCatalog: 'https://wa.me/c/244940996882',
             checkInTime: '14:00',
@@ -1760,7 +1773,7 @@
                 doc.text(`Recepcionista: ${reportObj.recepcionista_nome}`, 14, 49);
                 doc.text(`Início do Turno: ${formatDateTime(reportObj.inicio_turno)}`, 14, 55);
                 doc.text(`Fecho do Turno: ${formatDateTime(reportObj.fim_turno)}`, 14, 61);
-                doc.text(`Destinatários: Administrador Geral & ${HOTEL_INFO.reportRecipientEmail}`, 14, 67);
+                doc.text('Destinatário: Administrador Geral (RESIDENCIAL CANTINHO)', 14, 67);
 
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(11);
@@ -1827,44 +1840,6 @@
             }
         }
 
-        function sendShiftClosureEmail(reportObj) {
-            const subject = encodeURIComponent(`[RESIDENCIAL CANTINHO] Fecho de Turno - ${reportObj.recepcionista_nome} (${formatDateTime(reportObj.fim_turno)})`);
-            const det = reportObj.detalhes_quartos || {};
-            const bodyText = [
-                `RESIDENCIAL CANTINHO (CR) — RELATÓRIO DE FECHO DE TURNO`,
-                `Recepcionista: ${reportObj.recepcionista_nome}`,
-                `Início do Turno: ${formatDateTime(reportObj.inicio_turno)}`,
-                `Fecho do Turno: ${formatDateTime(reportObj.fim_turno)}`,
-                ``,
-                `RESUMO OPERACIONAL:`,
-                `- Quartos Vendidos: ${reportObj.quartos_vendidos} (${det.vendidos || 'Nenhum'})`,
-                `- Quartos Pagos: ${reportObj.quartos_pagos} (${det.pagos || 'Nenhum'})`,
-                `- Quartos Por Pagar: ${reportObj.quartos_por_pagar} (${det.por_pagar || 'Nenhum'})`,
-                `- Quartos Deixados: ${reportObj.quartos_deixados} (${det.deixados || 'Nenhum'})`,
-                ``,
-                `RESUMO FINANCEIRO:`,
-                `- TPA: ${formatKz(reportObj.total_tpa)}`,
-                `- Cash: ${formatKz(reportObj.total_cash)}`,
-                `- Transferência: ${formatKz(reportObj.total_transferencia)}`,
-                `- TOTAL FATURADO: ${formatKz(reportObj.total_faturado)}`,
-                ``,
-                `OCORRÊNCIAS DO TURNO:`,
-                `${reportObj.observacoes || 'Sem ocorrências registadas.'}`,
-                ``,
-                `(O documento PDF oficial foi gerado e descarregado automaticamente pelo sistema.)`
-            ].join('\n');
-
-            try {
-                const mailtoUrl = `mailto:${HOTEL_INFO.reportRecipientEmail}?subject=${subject}&body=${encodeURIComponent(bodyText)}`;
-                const a = document.createElement('a');
-                a.href = mailtoUrl;
-                a.style.display = 'none';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            } catch (e) {}
-        }
-
         async function confirmCloseShiftAndLogout() {
             if (!currentUser || currentUser.perfil !== 'recepcionista') return;
             const shiftData = getOpenShiftDataForUser(currentUser.id);
@@ -1918,7 +1893,6 @@
             }
 
             generateShiftClosurePDF(reportRecord);
-            sendShiftClosureEmail(reportRecord);
 
             closeCloseShiftModal();
             currentUser = null;
@@ -1927,7 +1901,7 @@
             document.getElementById('mainAppContainer').classList.add('hidden');
             document.getElementById('mainAppContainer').classList.remove('flex');
             document.getElementById('loginScreen').classList.remove('hidden');
-            showToast(`Turno fechado! PDF gerado e relatório enviado ao Admin e ${HOTEL_INFO.reportRecipientEmail}.`);
+            showToast('Turno fechado! Documento PDF gerado e relatório enviado ao Administrador.');
         }
 
         // ==================== NAVEGAÇÃO & RELÓGIO ====================
